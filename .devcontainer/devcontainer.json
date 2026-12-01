@@ -1,0 +1,73 @@
+// For format details, see https://aka.ms/devcontainer.json. For config options, see the
+// README at: https://github.com/devcontainers/templates/tree/main/src/php
+{
+	"name": "Pe.Server",
+	"dockerComposeFile": "compose.yaml",
+	"service": "www",
+	"workspaceFolder": "/app",
+	// Features to add to the dev container. More info: https://containers.dev/features.
+	// "features": {},
+	// Configure tool-specific properties.
+	// "customizations": {},
+	// ポートは compose.yaml 側で publish 済み (80/443)。
+	// forwardPorts で二重に forward するとホスト側ポート占有と衝突し、
+	// TunnelService の再試行ループで renderer が OOM するため使用しない。
+	"overrideCommand": false,
+	"customizations": {
+		"vscode": {
+			"extensions": [
+				"EditorConfig.EditorConfig",
+				"MehediDracula.php-namespace-resolver",
+				"SanderRonde.phpstan-vscode",
+				"bmewburn.vscode-intelephense-client",
+				"editorconfig.editorconfig",
+				"formulahendry.auto-close-tag",
+				"kasik96.latte",
+				"mads-hartmann.bash-ide-vscode",
+				"mehedidracula.php-namespace-resolver",
+				"mrmlnc.vscode-apache",
+				"neilbrayfield.php-docblocker",
+				"sanderronde.phpstan-vscode",
+				"santacodes.santacodes-region-viewer",
+				"sibiraj-s.vscode-scss-formatter",
+				"streetsidesoftware.code-spell-checker",
+				"timonwong.shellcheck",
+				"xdebug.php-debug",
+				"yusukehirao.vscode-markuplint",
+			],
+			"settings": {
+				// 自動転送も同じ衝突を起こすため無効化 (compose の publish を直接使う)
+				"remote.autoForwardPorts": false,
+				"extensions.ignoreRecommendations": true,
+				"workbench.colorCustomizations": {
+					"activityBar.foreground": "#ffffff",
+					"activityBar.background": "#777bb3",
+					"activityBar.activeBorder": "#ffffff",
+					"activityBar.inactiveForeground": "#fff",
+					"activityBar.activeFocusBorder": "#f00",
+					"activityBar.activeBackground": "#000",
+					"titleBar.activeForeground": "#ffffff",
+					"titleBar.activeBackground": "#777bb3",
+					"titleBar.inactiveForeground": "#ffffff",
+					"titleBar.inactiveBackground": "#777bb3",
+					"statusBar.foreground": "#ffffff",
+					"statusBar.background": "#777bb3",
+				},
+				"git.autorefresh": false,
+				"git.autofetch": false,
+				"git.decorations.enabled": false,
+				"scm.diffDecorations": "none",
+				"files.watcherExclude": {
+					"**/.git/objects/**": true,
+					"**/.git/subtree-cache/**": true
+				}
+			}
+		}
+	},
+	// Use 'postCreateCommand' to run commands after the container is created.
+	"postCreateCommand": ".devcontainer/postCreateCommand.sh"
+	// "postStartCommand": "npm ci",
+	// "postAttachCommand": "npm run build"
+	// Uncomment to connect as root instead. More info: https://aka.ms/dev-containers-non-root.
+	// "remoteUser": "root"
+}

@@ -1,0 +1,32 @@
+{
+	// IntelliSense を使用して利用可能な属性を学べます。
+	// 既存の属性の説明をホバーして表示します。
+	// 詳細情報は次を確認してください: https://go.microsoft.com/fwlink/?linkid=830387
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"name": "HTTP",
+			"type": "php",
+			"request": "launch",
+			"port": 9003,
+			"pathMappings": {
+				"/app": "${workspaceFolder}"
+			}
+		},
+		{
+			"name": "phppad",
+			"type": "php",
+			"request": "launch",
+			"program": "${workspaceFolder}/dev/phppad.php",
+			"cwd": "${workspaceFolder}/dev",
+			"port": 9003,
+			"runtimeArgs": [
+				"-dxdebug.start_with_request=yes"
+			],
+			"env": {
+				"XDEBUG_MODE": "debug,develop",
+				"XDEBUG_CONFIG": "client_port=${port}"
+			}
+		},
+	]
+}

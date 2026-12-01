@@ -13,11 +13,6 @@ https://pe.content-type-text.net
 
 可能な限り GAS でやってたけどもう無理なんや。
 
-* 8.2 (サーバー側は 8.2.3)
-  * https://sourceforge.net/projects/xampp/files/XAMPP%20Windows/8.2.0/
-    * `xampp-portable-windows-x64-8.2.0-0-VS16.7z`
-    * `mklink /J C:\Applications\xampp\xampp-portable-windows-x64-8.2.0-0-VS16\xampp\htdocs D:\sk\programming\Pe\Pe.Server\public_html`
-
 ## PHPStan 抑制メモ
 
 PHPStan 検出を抑制する場合はなるべくコメントを書くように。
@@ -35,22 +30,34 @@ PHPStan 検出を抑制する場合はなるべくコメントを書くように
 | `CODE_READONLY` | 読み取り専用と言いつつあくまでコード上だけの規則 |
 | `DEBUG` | デバッグ目的で定数などを変更する可能性がある |
 
-# Docker (実験中)
+## 開発
 
-* PHP 実行処理
-  * `dev/php.bat`
-  * `dev/php`
+### バックエンド
+
+PHP は DevContainer で実行する。
+
+Docker Compose で PHP を実行することは可能だが、開発は DevContainer を想定している。
+
+### Dev Container での Xdebug
+
+`.devcontainer` の構成で VS Code からコンテナーを開き、PHP Debug 拡張機能をコンテナー側で有効にする。`Listen for Xdebug` を開始し、PHP ファイルにブレークポイントを設定してからブラウザーでアクセスする。PHP とデバッグアダプターは同じ `www` コンテナー内で動き、Xdebug は `127.0.0.1:9003` に接続するため、9003 の公開・転送は不要。
+
+php.ini の変更はイメージに組み込まれるため、変更後は **Dev Containers: Rebuild Container** を実行する。接続できない場合は VS Code の拡張機能画面で PHP Debug がコンテナー側で有効か、9003 を他のプロセスが使用していないか確認し、`php --ini` と `php --ri xdebug` で CLI の設定を調べる。Web の設定は Apache の PHP 側でも確認する。VS Code の拡張機能の実行場所を変更した場合は、接続先もデバッグアダプターの実行場所に合わせる。
+
+以下の `dev/compose.yml` を直接起動する経路は別構成で、デバッグアダプターがホストで動く場合は `dev/images/www/fs/usr/local/etc/php/php.ini` の `host.docker.internal` を使用する。ホスト名の解決・接続可否は Docker 環境に依存する。
+
+### Docker Compose でのアプリ起動
+
+devContainer 前提なのであんまり気にする必要なし
+
 * アプリ起動
-  * PeServer/Core/Libs の更新
-    * `docker volume rm dev_app-core-libs` (まぁいろいろ消して)
-    * `dev/images/www/setup.sh`
-    * `cd dev`
-    * `docker compose build --no-cache`
-    * たまに実行する程度で良し
-  * `cd dev`
   * `docker compose up`
   * Web:
     * http://localhost
   * Email
     * http://localhost:8025
     * smtp:1025
+
+### フロントエンド
+
+フロントはローカル端末で実行される。

@@ -41,3 +41,5 @@ $*
 /_backup_restore_/
 /dev/images/www/fs/app
 pe-server.code-workspace
+.devcontainer/.env
+.devcontainer/.app-data/
