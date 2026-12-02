@@ -52,7 +52,11 @@ abstract class ControllerBase
 	protected readonly IUrlHelper $urlHelper;
 	protected readonly WebSecurity $webSecurity;
 
-	/** コントローラ内で今輝いてるロジック。よくないんよなぁ。 */
+	/**
+	 * コントローラ内で今輝いてるロジック。よくないんよなぁ。
+	 *
+	 * @var LogicBase<object>|null
+	 */
 	protected ?LogicBase $logic = null;
 
 	#endregion

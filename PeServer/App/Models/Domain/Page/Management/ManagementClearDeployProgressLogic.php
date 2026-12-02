@@ -14,6 +14,9 @@ use PeServer\Core\Mvc\Logic\LogicCallMode;
 use PeServer\Core\Mvc\Logic\LogicParameter;
 use PeServer\Core\Stopwatch;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class ManagementClearDeployProgressLogic extends PageLogicBase
 {
 	public function __construct(

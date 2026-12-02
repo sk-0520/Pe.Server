@@ -23,6 +23,9 @@ use PeServer\Core\Mvc\Validator;
 use PeServer\Core\Web\WebSecurity;
 use PeServer\Core\Text;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class AccountLoginLogic extends PageLogicBase
 {
 	use SessionAnonymousTrait;

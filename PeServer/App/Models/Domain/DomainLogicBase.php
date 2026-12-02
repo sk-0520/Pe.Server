@@ -22,6 +22,10 @@ use PeServer\Core\Serialization\JsonSerializer;
 use PeServer\Core\Serialization\SerializerBase;
 use PeServer\Core\Text;
 
+/**
+ * @template TRequestModel of object
+ * @extends LogicBase<TRequestModel>
+ */
 abstract class DomainLogicBase extends LogicBase
 {
 	#[Inject]

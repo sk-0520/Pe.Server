@@ -110,6 +110,25 @@ readonly class HttpRequest
 		throw new KeyNotFoundException("parameter not found: $name");
 	}
 
+	/**
+	 * ファイル以外のリクエスト値を型変換せずに取得する。
+	 *
+	 * @throws KeyNotFoundException
+	 */
+	public function getRawValue(string $name, bool $strict = true): mixed
+	{
+		if (isset($this->urlParameters[$name])) {
+			return $this->urlParameters[$name];
+		}
+		if ((!$strict || $this->httpMethod === HttpMethod::Get) && $this->specialStore->containsGetName($name)) {
+			return $this->specialStore->getGetRaw($name);
+		}
+		if ((!$strict || $this->httpMethod === HttpMethod::Post) && $this->specialStore->containsPostName($name)) {
+			return $this->specialStore->getPostRaw($name);
+		}
+		throw new KeyNotFoundException("parameter not found: $name");
+	}
+
 	public function getFile(string $name): UploadedFile
 	{
 		return $this->specialStore->getFile($name);

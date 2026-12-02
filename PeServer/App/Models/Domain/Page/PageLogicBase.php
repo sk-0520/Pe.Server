@@ -10,6 +10,10 @@ use PeServer\App\Models\Data\SessionAccount;
 use PeServer\App\Models\SessionKey;
 use PeServer\Core\Mvc\Logic\LogicParameter;
 
+/**
+ * @template TRequestModel of object
+ * @extends DomainLogicBase<TRequestModel>
+ */
 abstract class PageLogicBase extends DomainLogicBase
 {
 	#region define

@@ -13,6 +13,9 @@ use PeServer\Core\Collections\Arr;
 use PeServer\Core\Collections\Collection;
 use PeServer\Core\Uuid;
 
+/**
+ * @extends ApiLogicBase<object>
+ */
 class PluginApiGeneratePluginIdLogic extends ApiLogicBase
 {
 	public function __construct(LogicParameter $parameter, private AppDatabaseCache $dbCache)

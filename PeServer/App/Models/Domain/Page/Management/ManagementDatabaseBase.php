@@ -17,6 +17,10 @@ use PeServer\Core\Store\SessionHandlerFactoryUtility;
 use PeServer\Core\Throws\InvalidOperationException;
 use PeServer\Core\Throws\NotImplementedException;
 
+/**
+ * @template TRequestModel of object
+ * @extends PageLogicBase<TRequestModel>
+ */
 abstract class ManagementDatabaseBase extends PageLogicBase
 {
 	protected function __construct(LogicParameter $parameter, protected AppConfiguration $appConfig)

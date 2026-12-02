@@ -15,6 +15,9 @@ use PeServer\Core\Mvc\Pagination;
 use PeServer\Core\Stopwatch;
 use PeServer\Core\TypeUtility;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class ManagementFeedbackListLogic extends PageLogicBase
 {
 	#region define

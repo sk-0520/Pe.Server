@@ -22,6 +22,9 @@ use PeServer\Core\Mvc\Logic\LogicCallMode;
 use PeServer\Core\Mvc\Logic\LogicParameter;
 use PeServer\Core\Text;
 
+/**
+ * @extends ApiLogicBase<object>
+ */
 class AdministratorApiPeVersionLogic extends ApiLogicBase
 {
 	#region variable

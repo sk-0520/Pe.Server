@@ -25,6 +25,9 @@ use PeServer\Core\Text;
 use PeServer\Core\Throws\NotImplementedException;
 use PeServer\Core\Web\Url;
 
+/**
+ * @extends ApiLogicBase<object>
+ */
 class ApplicationApiVersionUpdateLogic extends ApiLogicBase
 {
 	#region variable

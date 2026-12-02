@@ -23,6 +23,9 @@ use PeServer\Core\Stopwatch;
 use PeServer\Core\Store\SpecialStore;
 use PeServer\Core\Text;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class ManagementFeedbackDetailLogic extends PageLogicBase
 {
 	public function __construct(LogicParameter $parameter, private SpecialStore $specialStore)

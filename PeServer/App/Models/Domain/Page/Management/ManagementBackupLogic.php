@@ -13,6 +13,9 @@ use PeServer\Core\Mvc\Logic\LogicParameter;
 use PeServer\Core\Stopwatch;
 use Throwable;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class ManagementBackupLogic extends PageLogicBase
 {
 	public function __construct(LogicParameter $parameter, private AppArchiver $appArchiver)

@@ -8,6 +8,9 @@ use PeServer\Core\Mvc\Logic\LogicCallMode;
 use PeServer\Core\Mvc\Logic\LogicParameter;
 use PeServer\App\Models\Domain\Page\PageLogicBase;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class HomeHealthcheckLogic extends PageLogicBase
 {
 	public function __construct(LogicParameter $parameter)

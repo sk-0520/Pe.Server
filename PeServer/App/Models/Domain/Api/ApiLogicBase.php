@@ -18,6 +18,10 @@ use PeServer\Core\Text;
 use PeServer\Core\Throws\NotImplementedException;
 use PeServer\Core\Utc;
 
+/**
+ * @template TRequestModel of object
+ * @extends DomainLogicBase<TRequestModel>
+ */
 abstract class ApiLogicBase extends DomainLogicBase
 {
 	#region define
@@ -30,9 +34,6 @@ abstract class ApiLogicBase extends DomainLogicBase
 	#endregion
 
 	#region variable
-
-	#[Inject] //@phpstan-ignore-next-line [INJECT]
-	private HttpRequest $request;
 
 	private IAuditUserInfo|null $auditUserInfo = null;
 

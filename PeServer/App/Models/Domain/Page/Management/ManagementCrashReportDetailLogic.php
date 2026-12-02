@@ -27,6 +27,9 @@ use PeServer\Core\Throws\HttpStatusException;
 use PeServer\Core\Stopwatch;
 use PeServer\Core\Store\SpecialStore;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class ManagementCrashReportDetailLogic extends PageLogicBase
 {
 	public function __construct(LogicParameter $parameter, private SpecialStore $specialStore, private AppCryptography $appCryptography)

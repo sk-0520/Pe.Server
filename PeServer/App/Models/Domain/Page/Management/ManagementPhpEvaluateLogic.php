@@ -12,6 +12,9 @@ use PeServer\Core\OutputBuffer;
 use PeServer\Core\Text;
 use Throwable;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class ManagementPhpEvaluateLogic extends PageLogicBase
 {
 	public function __construct(LogicParameter $parameter)

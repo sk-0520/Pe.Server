@@ -33,6 +33,9 @@ use PeServer\Core\Text;
 use PeServer\Core\Utc;
 use PeServer\Core\Web\UrlPath;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class PasswordReminderLogic extends PageLogicBase
 {
 	use SessionAnonymousTrait;
