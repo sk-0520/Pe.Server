@@ -5,6 +5,13 @@
 	"dockerComposeFile": "compose.yaml",
 	"service": "www",
 	"workspaceFolder": "/app",
+	"mounts": [
+		{
+			"source": "copilot-data",
+			"target": "/root/.copilot",
+			"type": "volume"
+		}
+	],
 	// Features to add to the dev container. More info: https://containers.dev/features.
 	// "features": {},
 	// Configure tool-specific properties.

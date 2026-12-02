@@ -151,6 +151,11 @@ class SpecialStore
 		return $result;
 	}
 
+	public function getGetRaw(string $name, mixed $fallbackValue = null): mixed
+	{
+		return $_GET[$name] ?? $fallbackValue;
+	}
+
 	public function tryGetGet(string $name, ?string &$result): bool
 	{
 		return Arr::tryGet($_GET, $name, $result);
@@ -175,6 +180,11 @@ class SpecialStore
 	{
 		$result = $_POST[$name] ?? $fallbackValue;
 		return $result;
+	}
+
+	public function getPostRaw(string $name, mixed $fallbackValue = null): mixed
+	{
+		return $_POST[$name] ?? $fallbackValue;
 	}
 
 	public function tryGetPost(string $name, ?string &$result): bool
