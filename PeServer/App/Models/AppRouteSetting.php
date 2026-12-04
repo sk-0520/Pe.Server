@@ -92,6 +92,7 @@ final readonly class AppRouteSetting extends RouteSetting
 					->addAction('dev/exception', HttpMethod::gets(), 'exception', [DevelopmentMiddleware::class])
 					->addAction('dev/streaming', HttpMethod::gets(), 'streaming_html', [DevelopmentMiddleware::class])
 					->addAction(':path@[a-zA-Z0-9_\-]+\.[a-zA-Z0-9]+', HttpMethod::gets(), 'wildcard')
+					->addAction('healthcheck', HttpMethod::gets(), 'healthcheck')
 				/* AUTO-FORMAT */,
 				(new RouteInformation('account', AccountController::class))
 					->addAction('login', HttpMethod::gets(), 'login_get')

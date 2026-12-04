@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PeServer\App\Controllers\Page;
 
+use PeServer\App\Models\Domain\Page\Home\HomeHealthcheckLogic;
 use Exception;
 use PeServer\App\Controllers\Page\PageControllerBase;
 use PeServer\App\Models\Domain\Page\Home\HomeAboutLogic;
@@ -15,6 +16,7 @@ use PeServer\App\Models\Domain\Page\Home\HomeWildcardLogic;
 use PeServer\App\Views\Pages\Home\HomeAboutPage;
 use PeServer\App\Views\Pages\Home\HomeApiPage;
 use PeServer\App\Views\Pages\Home\HomeContactPage;
+use PeServer\App\Views\Pages\Home\HomeHealthcheckPage;
 use PeServer\App\Views\Pages\Home\HomeIndexPage;
 use PeServer\App\Views\Pages\Home\HomePrivacyPage;
 use PeServer\App\Views\Pages\Home\HomeStreamingPage;
@@ -22,7 +24,6 @@ use PeServer\Core\Binary;
 use PeServer\Core\Http\HttpRequest;
 use PeServer\Core\Http\HttpStatus;
 use PeServer\Core\Mime;
-use PeServer\Core\Mvc\Content\CallbackChunkedContent;
 use PeServer\Core\Mvc\Controller\ControllerArgument;
 use PeServer\Core\Mvc\Logic\LogicCallMode;
 use PeServer\Core\Mvc\Result\IActionResult;
@@ -96,6 +97,17 @@ final class HomeController extends PageControllerBase
 		return $this->view(
 			HomeStreamingPage::class,
 			new TemplateParameter(HttpStatus::OK, [], [])
+		);
+	}
+
+	public function healthcheck(): IActionResult
+	{
+		$logic = $this->createLogic(HomeHealthcheckLogic::class);
+		$logic->run(LogicCallMode::Initialize);
+
+		return $this->view(
+			HomeHealthcheckPage::class,
+			$logic->getViewData()
 		);
 	}
 }
