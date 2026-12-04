@@ -4,19 +4,16 @@ declare(strict_types=1);
 
 namespace PeServer\Core\Log;
 
-use DateTimeImmutable;
 use DateTimeInterface;
 use PeServer\Core\Collections\Arr;
 use PeServer\Core\Cryptography;
 use PeServer\Core\DI\DiItem;
 use PeServer\Core\DI\IDiContainer;
-use PeServer\Core\InitializeChecker;
 use PeServer\Core\IO\Path;
 use PeServer\Core\Log\ILogger;
 use PeServer\Core\Log\ILoggerFactory;
 use PeServer\Core\Store\SpecialStore;
 use PeServer\Core\Text;
-use PeServer\Core\Throws\NotImplementedException;
 use PeServer\Core\TypeUtility;
 
 /**

@@ -28,7 +28,6 @@ use PeServer\App\Models\Domain\Page\Management\ManagementPluginCategoryListLogic
 use PeServer\App\Models\Domain\Page\Management\ManagementSetupLogic;
 use PeServer\App\Models\Domain\Page\Management\ManagementVacuumAccessLogLogic;
 use PeServer\App\Models\Domain\Page\Management\ManagementVersionLogic;
-use PeServer\Core\Http\HttpRequest;
 use PeServer\Core\Http\HttpStatus;
 use PeServer\Core\Mvc\Controller\ControllerArgument;
 use PeServer\Core\Mvc\Logic\LogicCallMode;

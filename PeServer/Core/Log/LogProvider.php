@@ -9,7 +9,6 @@ use PeServer\Core\Log\ILogProvider;
 use PeServer\Core\Log\Logging;
 use PeServer\Core\ReflectionUtility;
 use PeServer\Core\Throws\ArgumentException;
-use PeServer\Core\Throws\NotImplementedException;
 
 class LogProvider implements ILogProvider
 {
@@ -27,6 +26,7 @@ class LogProvider implements ILogProvider
 	public function __construct(
 		private Logging $logging
 	) {
+		//NOP
 	}
 
 	#region ILogProvider
@@ -101,5 +101,6 @@ readonly class LocalLogProviderItem
 		public string $format,
 		public array $configuration
 	) {
+		//NOP
 	}
 }

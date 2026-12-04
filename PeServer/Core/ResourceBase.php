@@ -8,7 +8,6 @@ use TypeError;
 use PeServer\Core\DisposerBase;
 use PeServer\Core\Throws\ArgumentException;
 use PeServer\Core\Throws\NotImplementedException;
-use PeServer\Core\Throws\ObjectDisposedException;
 use PeServer\Core\Throws\ResourceInvalidException;
 
 /**

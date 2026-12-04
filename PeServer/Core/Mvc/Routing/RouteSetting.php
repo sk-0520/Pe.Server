@@ -28,5 +28,6 @@ readonly class RouteSetting
 		public array $actionShutdownMiddleware,
 		public array $routes
 	) {
-    }
+		//NOP
+	}
 }

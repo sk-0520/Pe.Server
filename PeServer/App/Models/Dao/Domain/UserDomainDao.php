@@ -5,17 +5,12 @@ declare(strict_types=1);
 namespace PeServer\App\Models\Dao\Domain;
 
 use DateTime;
-use PeServer\App\Models\Cache\UserCache;
 use PeServer\App\Models\Cache\UserCacheItem;
 use PeServer\App\Models\Data\Dto\LoginUserDto;
 use PeServer\App\Models\Data\Dto\UserListItemDto;
-use PeServer\App\Models\Domain\UserLevel;
-use PeServer\App\Models\Domain\UserState;
 use PeServer\Core\Database\DaoBase;
 use PeServer\Core\Database\DaoTrait;
 use PeServer\Core\Database\DatabaseRowResult;
-use PeServer\Core\Database\IDatabaseContext;
-use PeServer\Core\TypeUtility;
 use PeServer\Core\Utc;
 
 class UserDomainDao extends DaoBase

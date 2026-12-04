@@ -22,6 +22,7 @@ readonly class Point implements Stringable
 		public readonly int $x,
 		public readonly int $y
 	) {
+		//NOP
 	}
 
 	#region Stringable

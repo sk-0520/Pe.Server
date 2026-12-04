@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace PeServer\Core\Mvc\Content;
 
-use PeServer\Core\Binary;
 use PeServer\Core\Http\HttpStatus;
 use PeServer\Core\Mime;
 
@@ -26,5 +25,6 @@ abstract class DataContentBase
 		public HttpStatus $httpStatus,
 		public string $mime
 	) {
+		//NOP
 	}
 }

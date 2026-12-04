@@ -9,7 +9,6 @@ use PeServer\Core\Errors\ErrorHandler;
 use PeServer\Core\IO\File;
 use PeServer\Core\IO\Stream;
 use PeServer\Core\Throws\IOException;
-use PeServer\Core\Throws\NotImplementedException;
 use PeServer\Core\Throws\NotSupportedException;
 
 /**

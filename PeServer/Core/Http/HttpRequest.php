@@ -30,6 +30,7 @@ readonly class HttpRequest
 		public HttpHeader $httpHeader,
 		public array $urlParameters
 	) {
+		//NOP
 	}
 
 	#region function

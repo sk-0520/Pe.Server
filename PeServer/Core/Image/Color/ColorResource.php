@@ -9,7 +9,6 @@ use PeServer\Core\DisposerBase;
 use PeServer\Core\Image\Color\IColor;
 use PeServer\Core\Image\Color\RgbColor;
 use PeServer\Core\Image\Graphics;
-use PeServer\Core\Text;
 
 /**
  * GD: 色データ。
@@ -20,6 +19,7 @@ class ColorResource extends DisposerBase implements IColor
 		private readonly Graphics $graphics,
 		public readonly int $value
 	) {
+		//NOP
 	}
 
 	#region function

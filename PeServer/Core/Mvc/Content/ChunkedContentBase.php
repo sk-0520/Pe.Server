@@ -8,8 +8,6 @@ use Iterator;
 use PeServer\Core\Binary;
 use PeServer\Core\Http\HttpStatus;
 use PeServer\Core\Http\ICallbackContent;
-use PeServer\Core\Mime;
-use PeServer\Core\Mvc\Content\DataContent;
 use PeServer\Core\OutputBuffer;
 
 /**

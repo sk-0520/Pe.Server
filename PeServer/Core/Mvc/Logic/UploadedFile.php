@@ -32,6 +32,7 @@ class UploadedFile
 		public int $fileSize,
 		public int $errorCode,
 	) {
+		//NOP
 	}
 
 	#region function

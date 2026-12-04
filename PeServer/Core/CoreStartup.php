@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace PeServer\Core;
 
-use PeServer\Core\Collections\Arr;
 use PeServer\Core\StartupOptions;
 use PeServer\Core\DI\DiItem;
 use PeServer\Core\DI\DiRegisterContainer;
@@ -13,10 +12,6 @@ use PeServer\Core\DI\IDiRegisterContainer;
 use PeServer\Core\Encoding;
 use PeServer\Core\Environment;
 use PeServer\Core\Errors\ErrorHandler;
-use PeServer\Core\Errors\HttpErrorHandler;
-use PeServer\Core\Http\HttpMethod;
-use PeServer\Core\Http\RequestPath;
-use PeServer\Core\Http\ResponsePrinter;
 use PeServer\Core\IO\Path;
 use PeServer\Core\Log\ConsoleLogger;
 use PeServer\Core\Log\ILogger;
@@ -30,7 +25,6 @@ use PeServer\Core\Mvc\Logic\ILogicFactory;
 use PeServer\Core\Mvc\Logic\LogicFactory;
 use PeServer\Core\Mvc\Response\IResponsePrinterFactory;
 use PeServer\Core\Mvc\Response\ResponsePrinterFactory;
-use PeServer\Core\Mvc\RouteRequest;
 use PeServer\Core\Mvc\Template\ITemplateFactory;
 use PeServer\Core\Mvc\Template\TemplateFactory;
 use PeServer\Core\Store\CookieStore;
@@ -39,12 +33,10 @@ use PeServer\Core\Store\SpecialStore;
 use PeServer\Core\Store\StoreOptions;
 use PeServer\Core\Store\Stores;
 use PeServer\Core\Store\TemporaryStore;
-use PeServer\Core\Throws\DiContainerArgumentException;
 use PeServer\Core\Throws\NotImplementedException;
 use PeServer\Core\Web\IUrlHelper;
 use PeServer\Core\Web\UrlHelper;
 use PeServer\Core\Web\WebSecurity;
-
 
 /**
  * スタートアップ処理。

@@ -21,5 +21,6 @@ readonly class ProgramContext
 		public string $applicationDirectory,
 		public string $publicDirectory,
 	) {
+		//NOP
 	}
 }

@@ -29,5 +29,6 @@ readonly class PageShortcut
 		public bool $enabled,
 		public PageShortcutKind $kind,
 	) {
+		//NOP
 	}
 }

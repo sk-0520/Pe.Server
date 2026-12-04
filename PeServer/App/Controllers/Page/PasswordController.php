@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace PeServer\App\Controllers\Page;
 
-use Exception;
 use PeServer\App\Controllers\Page\PageControllerBase;
 use PeServer\App\Models\Domain\Page\Password\PasswordReminderLogic;
 use PeServer\App\Models\Domain\Page\Password\PasswordRemindingLogic;

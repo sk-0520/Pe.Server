@@ -6,7 +6,6 @@ namespace PeServer\Core\IO;
 
 use PeServer\Core\Errors\ErrorHandler;
 use PeServer\Core\IO\IOState;
-use PeServer\Core\ResultData;
 use PeServer\Core\Text;
 use PeServer\Core\Throws\IOException;
 

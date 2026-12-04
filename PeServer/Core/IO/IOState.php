@@ -44,6 +44,7 @@ readonly class IOState
 		public int $blockSize,
 		public int $blockCount
 	) {
+		//NOP
 	}
 
 	#region function

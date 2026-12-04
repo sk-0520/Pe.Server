@@ -16,5 +16,6 @@ class UserCache
 	public function __construct(
 		public array $items
 	) {
+		//NOP
 	}
 }

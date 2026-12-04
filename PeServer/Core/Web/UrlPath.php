@@ -17,7 +17,6 @@ use PeServer\Core\Throws\ArgumentException;
 use PeServer\Core\Throws\IndexOutOfRangeException;
 use PeServer\Core\Throws\InvalidOperationException;
 use PeServer\Core\Throws\NotSupportedException;
-use PeServer\Core\TypeUtility;
 use Stringable;
 use TypeError;
 

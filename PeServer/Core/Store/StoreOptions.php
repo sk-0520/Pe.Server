@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace PeServer\Core\Store;
 
 use PeServer\Core\IO\Directory;
-use PeServer\Core\IO\IOUtility;
 use PeServer\Core\IO\Path;
 use PeServer\Core\Store\CookieOptions;
 use PeServer\Core\Store\SessionOptions;
@@ -21,6 +20,7 @@ readonly class StoreOptions
 		public TemporaryOptions $temporary,
 		public SessionOptions $session
 	) {
+		//NOP
 	}
 
 	#region function

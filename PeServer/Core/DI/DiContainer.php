@@ -7,12 +7,7 @@ namespace PeServer\Core\DI;
 use ReflectionClass;
 use ReflectionFunction;
 use ReflectionFunctionAbstract;
-use ReflectionMethod;
-use ReflectionNamedType;
-use ReflectionParameter;
-use ReflectionProperty;
 use ReflectionType;
-use ReflectionUnionType;
 use TypeError;
 use PeServer\Core\Collections\Arr;
 use PeServer\Core\DI\DiItem;
@@ -20,14 +15,11 @@ use PeServer\Core\DI\Inject;
 use PeServer\Core\DI\IScopedDiContainer;
 use PeServer\Core\DI\ScopedDiContainer;
 use PeServer\Core\DisposerBase;
-use PeServer\Core\IDisposable;
 use PeServer\Core\ReflectionUtility;
 use PeServer\Core\Text;
 use PeServer\Core\Throws\DiContainerArgumentException;
 use PeServer\Core\Throws\DiContainerNotFoundException;
 use PeServer\Core\Throws\DiContainerUndefinedTypeException;
-use PeServer\Core\Throws\NotImplementedException;
-use PeServer\Core\TypeUtility;
 
 /**
  * DIコンテナ実装。

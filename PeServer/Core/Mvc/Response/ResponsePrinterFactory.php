@@ -6,7 +6,6 @@ namespace PeServer\Core\Mvc\Response;
 
 use PeServer\Core\DI\DiFactoryBase;
 use PeServer\Core\DI\DiFactoryTrait;
-use PeServer\Core\DI\IDiContainer;
 use PeServer\Core\Http\HttpRequest;
 use PeServer\Core\Http\HttpResponse;
 

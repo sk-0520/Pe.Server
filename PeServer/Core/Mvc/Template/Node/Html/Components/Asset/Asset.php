@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace PeServer\Core\Mvc\Template\Node\Html\Components\Asset;
 
 use Override;
-use PeServer\Core\DI\Inject;
-use PeServer\Core\Environment;
-use PeServer\Core\Html\HtmlCommentElement;
 use PeServer\Core\Image\ImageInformation;
 use PeServer\Core\IO\File;
 use PeServer\Core\Mvc\Template\Node\Html\JavaScriptSourceNode;

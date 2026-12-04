@@ -24,6 +24,7 @@ abstract class LoggerBase implements ILogger
 		protected readonly Logging $logging,
 		protected readonly LogOptions $options
 	) {
+		//NOP
 	}
 
 	#region function

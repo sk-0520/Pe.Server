@@ -40,6 +40,7 @@ readonly class ViewActionResult implements IActionResult
 		protected IUrlHelper $urlHelper,
 		protected WebSecurity $webSecurity
 	) {
+		//NOP
 	}
 
 	#region IActionResult

@@ -19,5 +19,6 @@ class PluginCache
 		public array $categories,
 		public array $items
 	) {
+		//NOP
 	}
 }

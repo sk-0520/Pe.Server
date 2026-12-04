@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace PeServer\Core\IO;
 
-use PeServer\Core\Collections\Arr;
 
 /**
  * `stream_get_meta_data`
@@ -39,6 +38,7 @@ readonly class StreamMetaData
 		public mixed $data,
 		public int $unreadBytes
 	) {
+		//NOP
 	}
 
 	#region function

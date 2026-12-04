@@ -21,6 +21,7 @@ readonly class ImageSetting
 		public ImageType $imageType,
 		protected array $options
 	) {
+		//NOP
 	}
 
 	#region function

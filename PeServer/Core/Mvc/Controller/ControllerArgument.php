@@ -34,5 +34,6 @@ readonly class ControllerArgument
 		public ILoggerFactory $loggerFactory,
 		public ILogger $logger,
 	) {
+		//NOP
 	}
 }

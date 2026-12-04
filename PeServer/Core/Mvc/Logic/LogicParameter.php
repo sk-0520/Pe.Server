@@ -28,5 +28,6 @@ readonly class LogicParameter
 		public Environment $environment,
 		public ILogger $logger
 	) {
+		//NOP
 	}
 }

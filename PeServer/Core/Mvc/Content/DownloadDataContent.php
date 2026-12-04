@@ -7,7 +7,6 @@ namespace PeServer\Core\Mvc\Content;
 use PeServer\Core\Binary;
 use PeServer\Core\Http\HttpStatus;
 use PeServer\Core\IO\Stream;
-use PeServer\Core\Mime;
 use PeServer\Core\Mvc\Content\StaticDataContent;
 
 /**

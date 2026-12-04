@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace PeServer\App\Controllers;
 
-use PeServer\App\Models\AppConfiguration;
-use PeServer\App\Models\AppTemplateOptions;
 use PeServer\App\Models\AppUrl;
 use PeServer\App\Models\AppViewActionResult;
 use PeServer\Core\DI\Inject;

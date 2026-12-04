@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace PeServer\App\Controllers\Api;
 
-use PeServer\App\Models\Domain\Api\AdministratorApi\AdministratorApiCacheRebuildLogic;
 use PeServer\App\Models\Domain\Api\AdministratorApi\AdministratorApiDeployLogic;
 use PeServer\App\Models\Domain\Api\AdministratorApi\AdministratorApiPeVersionLogic;
-use PeServer\App\Models\Domain\AppArchiver;
 use PeServer\Core\Mvc\Controller\ControllerArgument;
 use PeServer\Core\Mvc\Logic\LogicCallMode;
 use PeServer\Core\Mvc\Result\IActionResult;

@@ -5,12 +5,6 @@ declare(strict_types=1);
 namespace PeServer\Core\Http\Client;
 
 use CurlHandle;
-use PeServer\Core\Binary;
-use PeServer\Core\Collections\Dictionary;
-use PeServer\Core\Encoding;
-use PeServer\Core\Http\HttpHeader;
-use PeServer\Core\Text;
-use PeServer\Core\TypeUtility;
 
 readonly class HttpClientStatus
 {
@@ -18,6 +12,7 @@ readonly class HttpClientStatus
 		public int $number,
 		public string $message
 	) {
+		//NOP
 	}
 
 	#region function

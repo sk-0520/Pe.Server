@@ -5,14 +5,8 @@ declare(strict_types=1);
 namespace PeServer\Core\Cli;
 
 use DateTimeImmutable;
-use Exception;
-use PeServer\Core\DI\Inject;
 use PeServer\Core\Log\ILogger;
 use PeServer\Core\Log\ILoggerFactory;
-use PeServer\Core\Log\RamLogger;
-use PeServer\Core\Log\StaticRamLogger;
-use PeServer\Core\Mail\Mailer;
-use PeServer\Core\Text;
 use PeServer\Core\TypeUtility;
 use PeServer\Core\Utc;
 use Throwable;

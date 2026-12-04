@@ -11,7 +11,6 @@ use PeServer\Core\Http\Client\HttpClientOptions;
 use PeServer\Core\Http\Client\HttpClientRequest;
 use PeServer\Core\Http\Client\HttpClientStatus;
 use PeServer\Core\Http\HttpHeader;
-use PeServer\Core\Throws\HttpClientException;
 
 /** */
 class HttpClientResponse extends DisposerBase
@@ -36,6 +35,7 @@ class HttpClientResponse extends DisposerBase
 		readonly public HttpClientInformation $information,
 		readonly public HttpClientStatus $clientStatus
 	) {
+		//NOP
 	}
 
 	#region function

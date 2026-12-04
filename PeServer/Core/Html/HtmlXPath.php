@@ -11,7 +11,6 @@ use DOMNode;
 use DOMNodeList;
 use DOMText;
 use DOMXPath;
-use PeServer\Core\Collections\Arr;
 use PeServer\Core\Collections\Collection as Collection;
 use PeServer\Core\Html\HtmlCommentElement;
 use PeServer\Core\Html\HtmlDocument;

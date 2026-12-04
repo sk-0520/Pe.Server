@@ -6,9 +6,7 @@ namespace PeServer\Core\Mvc\Middleware;
 
 use PeServer\Core\Environment;
 use PeServer\Core\Http\HttpRequest;
-use PeServer\Core\Http\HttpResponse;
 use PeServer\Core\Http\RequestPath;
-use PeServer\Core\Log\ILogger;
 use PeServer\Core\Store\Stores;
 
 /**
@@ -29,5 +27,6 @@ class MiddlewareArgument
 		public Environment $environment,
 		public HttpRequest $request
 	) {
+		//NOP
 	}
 }

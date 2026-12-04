@@ -6,7 +6,6 @@ namespace PeServer\Core\Mvc\Logic;
 
 use PeServer\Core\DI\DiFactoryBase;
 use PeServer\Core\DI\DiFactoryTrait;
-use PeServer\Core\DI\IDiContainer;
 use PeServer\Core\Log\ILogger;
 use PeServer\Core\Log\LoggerFactory;
 use PeServer\Core\Mvc\Logic\LogicParameter;
@@ -22,6 +21,7 @@ class LogicFactory extends DiFactoryBase implements ILogicFactory
 		$logger = $this->container->new(LoggerFactory::class)->createLogger($logicClassName);
 		$parameter = $this->container->new(LogicParameter::class, [ILogger::class => $logger]);
 		$arguments[LogicParameter::class] = $parameter;
+
 		return $this->container->new($logicClassName, $arguments);
 	}
 

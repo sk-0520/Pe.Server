@@ -29,5 +29,6 @@ readonly class HttpRedirectOptions
 		public int $count = self::DEFAULT_COUNT,
 		public bool $autoReferer = self::DEFAULT_AUTO_REFERER
 	) {
+		//NOP
 	}
 }

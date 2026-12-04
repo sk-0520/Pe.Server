@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace PeServer\Core\Database;
 
 use PeServer\Core\Serialization\IMapper;
-use PeServer\Core\Serialization\Mapper;
 
 /**
  * 問い合わせ結果格納データ基底。

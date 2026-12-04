@@ -7,17 +7,15 @@ namespace PeServer\App\Cli;
 
 require_once(__DIR__ . '/../../Core/AutoLoader.php');
 
-use Error;
 use Exception;
 use PeServer\App\Models\AppStartup;
 use PeServer\App\Models\AppStartupOption;
 use PeServer\Core\AutoLoader;
-use PeServer\Core\StartupOptions;
 use PeServer\Core\Cli\CliApplicationBase;
+use PeServer\Core\StartupOptions;
 use PeServer\Core\Cli\CommandLine;
 use PeServer\Core\Cli\LongOptionKey;
 use PeServer\Core\Cli\ParameterKind;
-use PeServer\Core\Log\ILogger;
 use PeServer\Core\Text;
 
 error_reporting(E_ALL);

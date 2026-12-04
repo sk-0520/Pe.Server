@@ -21,5 +21,6 @@ abstract class DiFactoryBase
 	protected function __construct(
 		protected readonly IDiContainer $container
 	) {
+		//NOP
 	}
 }

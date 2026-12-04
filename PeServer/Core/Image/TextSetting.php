@@ -24,5 +24,6 @@ class TextSetting
 		public string $fontNameOrPath,
 		public float $angle,
 	) {
+		//NOP
 	}
 }

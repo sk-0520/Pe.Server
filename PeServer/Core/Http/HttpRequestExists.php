@@ -36,5 +36,6 @@ readonly class HttpRequestExists
 		public bool $exists,
 		public int $kind
 	) {
+		//NOP
 	}
 }

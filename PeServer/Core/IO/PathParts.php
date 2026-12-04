@@ -25,6 +25,7 @@ readonly class PathParts implements Stringable
 		public string $fileNameWithoutExtension,
 		public string $extension,
 	) {
+		//NOP
 	}
 
 	#region function

@@ -5,14 +5,11 @@ declare(strict_types=1);
 namespace PeServer\Core\Collections;
 
 use Countable;
-use TypeError;
 use PeServer\Core\Collections\OrderBy;
 use PeServer\Core\Cryptography;
 use PeServer\Core\Errors\ErrorHandler;
 use PeServer\Core\Throws\ArgumentException;
-use PeServer\Core\Throws\InvalidOperationException;
 use PeServer\Core\Throws\KeyNotFoundException;
-use PeServer\Core\TypeUtility;
 
 /**
  * 配列共通処理。

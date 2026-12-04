@@ -4,18 +4,15 @@ declare(strict_types=1);
 
 namespace PeServer\Core\Store;
 
-use DateInterval;
 use PeServer\Core\Collections\Arr;
 use PeServer\Core\Cryptography;
 use PeServer\Core\IO\Directory;
 use PeServer\Core\IO\File;
-use PeServer\Core\IO\IOUtility;
 use PeServer\Core\IO\Path;
 use PeServer\Core\Store\CookieStore;
 use PeServer\Core\Store\TemporaryOptions;
 use PeServer\Core\Text;
 use PeServer\Core\Throws\ArgumentException;
-use PeServer\Core\Throws\ArgumentNullException;
 use PeServer\Core\Throws\InvalidOperationException;
 use PeServer\Core\Utc;
 

@@ -25,6 +25,7 @@ readonly class UrlEncoding
 		public UrlEncodeKind $url,
 		public Encoding $string
 	) {
+		//NOP
 	}
 
 	#region function

@@ -18,5 +18,6 @@ class PluginCacheCategory
 		public string $categoryName,
 		public string $description
 	) {
+		//NOP
 	}
 }

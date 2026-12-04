@@ -7,8 +7,6 @@ namespace PeServer\Core\Mvc\Result;
 use PeServer\Core\Http\HttpResponse;
 use PeServer\Core\Http\HttpStatus;
 use PeServer\Core\Mvc\Result\IActionResult;
-use PeServer\Core\Text;
-use PeServer\Core\Throws\ArgumentException;
 use PeServer\Core\Web\Url;
 
 /**
@@ -20,6 +18,7 @@ readonly class RedirectActionResult implements IActionResult
 		private Url $url,
 		private ?HttpStatus $status = null
 	) {
+		//NOP
 	}
 
 	#region IActionResult

@@ -4,15 +4,11 @@ declare(strict_types=1);
 
 namespace PeServer\App\Cli\Daily;
 
-use Error;
 use PeServer\App\Cli\AppApplicationBase;
 use PeServer\App\Models\AppDatabaseCache;
-use PeServer\App\Models\AppDatabaseConnection;
-use PeServer\App\Models\Dao\Entities\PeSettingEntityDao;
 use PeServer\App\Models\Domain\AccessLogManager;
 use PeServer\App\Models\Domain\AppArchiver;
 use PeServer\App\Models\Domain\AppEraser;
-use PeServer\Core\Environment;
 use PeServer\Core\Log\ILoggerFactory;
 
 class DailyApplication extends AppApplicationBase

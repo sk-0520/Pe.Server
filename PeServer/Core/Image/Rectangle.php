@@ -22,6 +22,7 @@ readonly class Rectangle implements Stringable
 		public Point $point,
 		public Size $size
 	) {
+		//NOP
 	}
 
 	#region function

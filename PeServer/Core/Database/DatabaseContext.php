@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace PeServer\Core\Database;
 
-use Exception;
 use PDO;
 use PDOException;
 use PDOStatement;
@@ -23,7 +22,6 @@ use PeServer\Core\Regex;
 use PeServer\Core\Text;
 use PeServer\Core\Throws\DatabaseException;
 use PeServer\Core\Throws\DatabaseInvalidQueryException;
-use PeServer\Core\Throws\NotImplementedException;
 use PeServer\Core\Throws\SqlException;
 use PeServer\Core\Throws\Throws;
 use PeServer\Core\Throws\TransactionException;

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace PeServer\Core\Collections;
 
 use AppendIterator;
-use ArrayIterator;
 use CallbackFilterIterator;
 use Countable;
 use EmptyIterator;
@@ -39,7 +38,7 @@ final class Collection implements IteratorAggregate
 	private function __construct(
 		private Iterator $iterator
 	) {
-		//nop
+		//NOP
 	}
 
 	#region function

@@ -12,8 +12,6 @@ use PeServer\Core\IO\File;
 use PeServer\Core\Mvc\Logic\UploadedFile;
 use PeServer\Core\Text;
 use PeServer\Core\Web\Url;
-use PeServer\Core\Web\UrlPath;
-use PeServer\Core\Web\UrlQuery;
 
 /**
  * $_SERVER, $_COOKIE, $_SESSION 読み込みアクセス。
