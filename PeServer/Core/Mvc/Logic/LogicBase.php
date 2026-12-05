@@ -28,6 +28,7 @@ use PeServer\Core\Mvc\Logic\LogicParameter;
 use PeServer\Core\Mvc\Logic\UploadedFile;
 use PeServer\Core\Mvc\Logic\Validator;
 use PeServer\Core\Mvc\Template\TemplateParameter;
+use PeServer\Core\ReflectionUtility;
 use PeServer\Core\Serialization\IMapper;
 use PeServer\Core\Serialization\Mapper;
 use PeServer\Core\Store\CookieOptions;
@@ -38,6 +39,7 @@ use PeServer\Core\Throws\ArgumentException;
 use PeServer\Core\Throws\InvalidOperationException;
 use PeServer\Core\Throws\KeyNotFoundException;
 use PeServer\Core\Utc;
+use ReflectionClass;
 
 /**
  * コントローラから呼び出されるロジック基底処理。
@@ -197,9 +199,39 @@ abstract class LogicBase implements IValidationReceiver
 		return $this->request->specialStore->getRequestJson();
 	}
 
-	protected function getRequestData(?IMapper $mapper = null): object
+	/**
+	 * 要求データをマッピングして取得。
+	 *
+	 * 単純な構造にしかマッピングできない点に注意。
+	 *
+	 * @template TValue of object
+	 * @param string $className マッピング先のクラス名。
+	 * @param class-string<TValue> $className
+	 * @return TValue
+	 */
+	protected function getRequestData(string $className, bool $isValidation = true): object
 	{
-		$mapper ??= new Mapper();
+		$reflectionClass = new ReflectionClass($className);
+		$reflectionProperties = $reflectionClass->getProperties();
+
+		/** @var array<string,mixed> */
+		$stock = [];
+
+		foreach ($reflectionProperties as $property) {
+			$propertyName = $property->getName();
+			$propertyAttributes = $property->getAttributes();
+
+			$rawValue = $this->getRequest($propertyName, "\0");
+			if ($rawValue === "\0") {
+			}
+			$stock[$propertyName] = $value;
+		}
+
+		$reflectionClassInstance = $reflectionClass->newInstance();
+		foreach ($reflectionProperties as $property) {
+			$propertyName = $property->getName();
+			$property->setValue($reflectionClassInstance, $stock[$propertyName]);
+		}
 
 		throw new \Exception("not implemented");
 	}
