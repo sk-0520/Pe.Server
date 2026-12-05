@@ -60,7 +60,9 @@
 				"files.watcherExclude": {
 					"**/.git/objects/**": true,
 					"**/.git/subtree-cache/**": true
-				}
+				},
+				"phpstan.configFile": "/app/dev/phpstan.neon",
+				"phpstan.binPath": "/app/dev/phpstan.phar"
 			}
 		}
 	},
