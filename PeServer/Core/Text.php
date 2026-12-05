@@ -117,6 +117,7 @@ abstract class Text
 	 */
 	public static function getLength(string $value): int
 	{
+		// @phpstan-ignore impure.functionCall
 		return mb_strlen($value);
 	}
 
@@ -328,6 +329,7 @@ abstract class Text
 	 */
 	public static function startsWith(string $haystack, string $needle, bool $ignoreCase): bool
 	{
+		// @phpstan-ignore impure.functionCall
 		if (!$ignoreCase && function_exists('str_starts_with')) {
 			return str_starts_with($haystack, $needle);
 		}
@@ -339,6 +341,7 @@ abstract class Text
 			return false;
 		}
 
+		// @phpstan-ignore impure.functionCall, impure.functionCall
 		$word = mb_substr($haystack, 0, mb_strlen($needle));
 
 		if ($ignoreCase) {
@@ -358,6 +361,7 @@ abstract class Text
 	 */
 	public static function endsWith(string $haystack, string $needle, bool $ignoreCase): bool
 	{
+		// @phpstan-ignore impure.functionCall
 		if (!$ignoreCase && function_exists('str_ends_with')) {
 			return str_ends_with($haystack, $needle);
 		}
@@ -369,6 +373,7 @@ abstract class Text
 			return false;
 		}
 
+		// @phpstan-ignore impure.functionCall, impure.functionCall
 		$word = mb_substr($haystack, -mb_strlen($needle));
 
 		if ($ignoreCase) {
@@ -388,6 +393,7 @@ abstract class Text
 	 */
 	public static function contains(string $haystack, string $needle, bool $ignoreCase): bool
 	{
+		// @phpstan-ignore impure.functionCall
 		if (!$ignoreCase && function_exists('str_contains')) {
 			return str_contains($haystack, $needle);
 		}
@@ -417,6 +423,7 @@ abstract class Text
 	 */
 	public static function substring(string $value, int $offset, int $length = -1): string
 	{
+		// @phpstan-ignore impure.functionCall
 		return mb_substr($value, $offset, 0 <= $length ? $length : null);
 	}
 
@@ -429,6 +436,7 @@ abstract class Text
 	 */
 	public static function toLower(string $value): string
 	{
+		// @phpstan-ignore impure.functionCall
 		return mb_strtolower($value);
 	}
 
@@ -441,6 +449,7 @@ abstract class Text
 	 */
 	public static function toUpper(string $value): string
 	{
+		// @phpstan-ignore impure.functionCall
 		return mb_strtoupper($value);
 	}
 

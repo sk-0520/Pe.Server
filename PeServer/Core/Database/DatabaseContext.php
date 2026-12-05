@@ -387,6 +387,7 @@ class DatabaseContext extends DisposerBase implements IDatabaseTransactionContex
 
 		/** @phpstan-var DatabaseRowResult<TFieldArray> */
 		$result = $this->convertRowResult($query);
+		// @phpstan-ignore staticMethod.impossibleType
 		if (Arr::isNullOrEmpty($result->fields)) {
 			throw new DatabaseInvalidQueryException($this->getErrorMessage());
 		}
@@ -404,6 +405,7 @@ class DatabaseContext extends DisposerBase implements IDatabaseTransactionContex
 
 		/** @phpstan-var DatabaseRowResult<TFieldArray> */
 		$result = $this->convertRowResult($query);
+		// @phpstan-ignore staticMethod.impossibleType
 		if (Arr::isNullOrEmpty($result->fields)) {
 			return null;
 		}
@@ -421,6 +423,7 @@ class DatabaseContext extends DisposerBase implements IDatabaseTransactionContex
 
 		/** @phpstan-var DatabaseRowResult<TFieldArray> */
 		$result = $this->convertRowResult($query);
+		// @phpstan-ignore staticMethod.impossibleType
 		if (Arr::isNullOrEmpty($result->fields)) {
 			throw new DatabaseInvalidQueryException($this->getErrorMessage());
 		}
@@ -443,6 +446,7 @@ class DatabaseContext extends DisposerBase implements IDatabaseTransactionContex
 
 		/** @phpstan-var DatabaseRowResult<TFieldArray> */
 		$result = $this->convertRowResult($query);
+		// @phpstan-ignore staticMethod.impossibleType
 		if (Arr::isNullOrEmpty($result->fields)) {
 			return null;
 		}

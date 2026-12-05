@@ -93,6 +93,8 @@ abstract class Path
 	 */
 	public static function getFileName(string $path): string
 	{
+		// これ pure じゃないことあんのか？
+		// @phpstan-ignore impure.functionCall
 		return basename($path);
 	}
 

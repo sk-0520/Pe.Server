@@ -336,7 +336,6 @@ class DiContainer extends DisposerBase implements IDiContainer
 			$className = (string)$item->data;
 			$result = $this->createFromClassName($className, $arguments, $level, $mappingKeyOnly, $callStack);
 		} else {
-			assert($item->type === DiItem::TYPE_FACTORY); //@phpstan-ignore-line
 			$result = call_user_func($item->data, $this, $callStack);
 			if (is_object($result)) {
 				$this->setMembers($result, $level, $mappingKeyOnly, $callStack);

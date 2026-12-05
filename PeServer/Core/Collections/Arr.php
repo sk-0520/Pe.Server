@@ -243,8 +243,9 @@ class Arr
 	 */
 	public static function isList(array $array): bool
 	{
+		// array_is_list 判定は PHP 8.5 移行に破棄する予定
 		$function = 'array_is_list'; // ignore intelephense(1010)
-		if (function_exists($function)) {
+		if (function_exists($function)) { //@phpstan-ignore impure.functionCall
 			return $function($array);
 		}
 
