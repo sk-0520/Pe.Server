@@ -56,7 +56,16 @@ class ModelLogicBaseTest extends TestClass
 
 		$this->assertTrue($logic->run(LogicCallMode::Submit));
 		$this->assertTrue($logic->executed);
-		$this->assertSame('value', $logic->modelValue()->name);
+		$this->assertSame('value', $logic->model->name);
+	}
+
+	public function test_initialize_maps_model_without_forwarding_validation_errors(): void
+	{
+		$logic = new LocalModelLogic($this->createParameter(['title' => 'initial']), LocalRequestModel::class);
+
+		$this->assertTrue($logic->run(LogicCallMode::Initialize));
+		$this->assertTrue($logic->executed);
+		$this->assertSame('initial', $logic->model->title);
 	}
 
 	public function test_run_stops_on_validation_error(): void
@@ -80,7 +89,7 @@ class ModelLogicBaseTest extends TestClass
 
 		$logic = (new LogicFactory($container))->createLogic(LocalFactoryModelLogic::class);
 		$this->assertTrue($logic->run(LogicCallMode::Submit));
-		$this->assertSame('factory', $logic->modelValue()->name);
+		$this->assertSame('factory', $logic->model->name);
 	}
 }
 
@@ -100,11 +109,6 @@ class LocalModelLogic extends ModelLogicBase
 		$this->validateImpl(LogicCallMode::Submit);
 	}
 
-	public function modelValue(): stdClass|LocalRequestModel
-	{
-		return $this->model;
-	}
-
 	protected function executeImpl(LogicCallMode $callMode): void
 	{
 		$this->executed = true;
@@ -115,6 +119,8 @@ class LocalRequestModel
 {
 	#[Required]
 	public string $name;
+
+	public string $title;
 }
 
 class LocalFactoryModelLogic extends LocalModelLogic

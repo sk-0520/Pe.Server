@@ -26,8 +26,6 @@ abstract class ModelLogicBase extends LogicBase
 		LogicCallMode::Submit
 	];
 
-	/** @var TModel */
-	protected object $model;
 	/** @var RequestParsedResult<TModel> */
 	protected RequestParsedResult $parsedResult;
 
@@ -40,6 +38,17 @@ abstract class ModelLogicBase extends LogicBase
 	) {
 		parent::__construct($parameter);
 	}
+
+	#region property
+
+	/** @var TModel */
+	public object $model {
+		get {
+			return $this->parsedResult->model;
+		}
+	}
+
+	#endregion
 
 	#region function
 
@@ -68,7 +77,6 @@ abstract class ModelLogicBase extends LogicBase
 	protected function startup(LogicCallMode $callMode): void
 	{
 		$this->parsedResult = $this->getRequestModel($this->modelClass);
-		$this->model = $this->parsedResult->model;
 	}
 
 	#[Override]
