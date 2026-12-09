@@ -69,7 +69,10 @@
 					"**/.git/subtree-cache/**": true
 				},
 				"phpstan.configFile": "/app/dev/phpstan.neon",
-				"phpstan.binPath": "/app/dev/phpstan.phar"
+				"phpstan.binPath": "/app/dev/phpstan.phar",
+				"chat.sessionSync.enabled":true,
+				"github.copilot.chat.localIndex.enabled": true
+
 			}
 		}
 	},
