@@ -11,8 +11,8 @@ use PeServer\App\Models\SessionKey;
 use PeServer\Core\Mvc\Logic\LogicParameter;
 
 /**
- * @template TRequestModel of object
- * @extends DomainLogicBase<TRequestModel>
+ * @template TModel of object
+ * @extends DomainLogicBase<TModel>
  */
 abstract class PageLogicBase extends DomainLogicBase
 {

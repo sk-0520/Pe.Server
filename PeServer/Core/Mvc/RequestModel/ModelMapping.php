@@ -30,11 +30,13 @@ readonly class ModelMapping extends Mapping
 	 * @phpstan-param class-string|Text::EMPTY $arrayValueClassName
 	 * @param string $converter オブジェクト変換処理用の変換クラス名。
 	 * @phpstan-param class-string<TypeConverterBase<class-string>>|string $converter
+	 * @param bool $ignore リクエストからのマッピングと検証を行わない。
 	 */
 	public function __construct(
 		string $name = Text::EMPTY,
 		string $arrayValueClassName = Text::EMPTY,
 		string $converter = Text::EMPTY,
+		public bool $ignore = false,
 	) {
 		parent::__construct($name, Mapping::FLAG_NONE, $arrayValueClassName, $converter);
 	}

@@ -19,8 +19,8 @@ use PeServer\Core\Throws\NotImplementedException;
 use PeServer\Core\Utc;
 
 /**
- * @template TRequestModel of object
- * @extends DomainLogicBase<TRequestModel>
+ * @template TModel of object
+ * @extends DomainLogicBase<TModel>
  */
 abstract class ApiLogicBase extends DomainLogicBase
 {

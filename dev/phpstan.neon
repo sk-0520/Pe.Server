@@ -19,9 +19,6 @@ parameters:
   #   maximumNumberOfProcesses: 32
   #   minimumNumberOfJobsPerProcess: 2
 
-  # bootstrapFiles:
-  #   - ../PeServer/Core/AutoLoader.php
-
   paths:
     - ../PeServer
   excludePaths:
@@ -58,4 +55,33 @@ parameters:
     global-alias-database-field-array: 'non-empty-array<array-key,mixed>'
 
 includes:
+  - phpstan/bootstrap.php
   - phar://phpstan.phar/conf/bleedingEdge.neon
+
+services:
+  -
+    class: PeServerDev\PHPStan\AllowedValuesCoverage
+  -
+    class: PeServerDev\PHPStan\AllowedValuesSwitchRule
+    tags:
+      - phpstan.rules.rule
+  -
+    class: PeServerDev\PHPStan\AllowedValuesMatchRule
+    tags:
+      - phpstan.rules.rule
+  -
+    class: PeServerDev\PHPStan\AllowedValuesIfRule
+    tags:
+      - phpstan.rules.rule
+  -
+    class: PeServerDev\PHPStan\AllowedValuesAssignmentRule
+    tags:
+      - phpstan.rules.rule
+  -
+    class: PeServerDev\PHPStan\AllowedValuesDefaultRule
+    tags:
+      - phpstan.rules.rule
+  -
+    class: PeServerDev\PHPStan\AllowedValuesPromotedDefaultRule
+    tags:
+      - phpstan.rules.rule

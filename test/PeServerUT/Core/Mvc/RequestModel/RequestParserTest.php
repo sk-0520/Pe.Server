@@ -15,6 +15,7 @@ use PeServer\Core\Mvc\RequestModel\RequestParser;
 use PeServer\Core\Mvc\RequestModel\Validation\Max;
 use PeServer\Core\Mvc\RequestModel\Validation\Min;
 use PeServer\Core\Mvc\RequestModel\Validation\NotWhiteSpace;
+use PeServer\Core\Mvc\RequestModel\Validation\AllowedValues;
 use PeServer\Core\Mvc\RequestModel\Validation\Required;
 use PeServer\Core\Serialization\Converter\TypeConverterBase;
 use PeServer\Core\Store\SpecialStore;
@@ -111,6 +112,47 @@ class RequestParserTest extends TestClass
 		$this->assertCount(2, $result->items['value']);
 	}
 
+	#[TestWith(['encode', true])]
+	#[TestWith(['decode', true])]
+	#[TestWith(['Encode', false])]
+	#[TestWith(['not-encode', false])]
+	#[TestWith([' encode ', false])]
+	#[TestWith(['', false])]
+	#[TestWith([null, false])]
+	public function test_allowed_values_with_required(?string $value, bool $valid): void
+	{
+		$result = $this->jsonParser(['tool_kind' => $value])->parse(LocalAllowedValuesModel::class);
+
+		$this->assertSame($valid, $result->isValid());
+		if (!$valid) {
+			$this->assertCount(1, $result->items['tool_kind']);
+			if ($value !== null && $value !== '') {
+				$this->assertSame('入力可能な値を選択してください', $result->items['tool_kind'][0]->message);
+			}
+		}
+	}
+
+	public function test_allowed_values_with_required_rejects_missing_value(): void
+	{
+		$result = $this->jsonParser([])->parse(LocalAllowedValuesModel::class);
+
+		$this->assertFalse($result->isValid());
+		$this->assertCount(1, $result->items['tool_kind']);
+	}
+
+	#[TestWith(['EnCoDe', true])]
+	#[TestWith(['not-encode', false])]
+	#[TestWith([null, true])]
+	public function test_allowed_values_attribute_ignore_case(?string $value, bool $valid): void
+	{
+		$result = $this->jsonParser(['kind' => $value])->parse(LocalAllowedValuesIgnoreCaseModel::class);
+
+		$this->assertSame($valid, $result->isValid());
+		if (!$valid) {
+			$this->assertSame('入力可能な値を選択してください', $result->items['kind'][0]->message);
+		}
+	}
+
 	public function test_custom_converter_and_converter_failure(): void
 	{
 		$result = $this->jsonParser(['value' => 'hello', 'failed' => 'fail', 'nullable' => 'null'])->parse(LocalConverterModel::class);
@@ -201,6 +243,31 @@ class RequestParserTest extends TestClass
 		$this->assertSame('original', $result->model->protectedValue());
 		$this->assertSame('original', LocalExcludedModel::$staticValue);
 	}
+
+	public function test_ignored_properties_are_not_mapped_or_validated(): void
+	{
+		$result = $this->jsonParser([
+			'has_result' => 'invalid',
+			'hasResult' => true,
+			'entries' => [['has_result' => true]],
+			'input' => 'mapped',
+		])->parse(LocalIgnoredModel::class);
+
+		$this->assertTrue($result->isValid());
+		$this->assertFalse($result->model->hasResult);
+		$this->assertFalse($result->model->entries[0]->hasResult);
+		$this->assertSame('mapped', $result->model->input);
+		$this->assertFalse((new ReflectionProperty(LocalIgnoredModel::class, 'required'))->isInitialized($result->model));
+	}
+
+	public function test_ignored_property_is_not_mapped_from_form(): void
+	{
+		$request = new HttpRequest(new LocalRequestStore([]), HttpMethod::Post, new HttpHeader(), ['has_result' => '1']);
+		$result = (new RequestParser($request))->parse(LocalIgnoredModel::class);
+
+		$this->assertTrue($result->isValid());
+		$this->assertFalse($result->model->hasResult);
+	}
 }
 
 class LocalRequestStore extends SpecialStore
@@ -268,6 +335,20 @@ class LocalEmptyValidationModel
 	#[Required]
 	#[NotWhiteSpace]
 	public string $value;
+}
+
+class LocalAllowedValuesModel
+{
+	#[ModelMapping(name: 'tool_kind')]
+	#[Required]
+	#[AllowedValues(['encode', 'decode'])]
+	public ?string $kind = null;
+}
+
+class LocalAllowedValuesIgnoreCaseModel
+{
+	#[AllowedValues(['encode', 'decode'], ignoreCase: true)]
+	public ?string $kind = null;
 }
 
 class LocalConverterModel
@@ -342,4 +423,22 @@ class LocalExcludedModel
 	{
 		return $this->protectedValue;
 	}
+}
+
+class LocalIgnoredModel
+{
+	#[ModelMapping(name: 'has_result', ignore: true)]
+	public bool $hasResult = false;
+	#[ModelMapping(ignore: true)]
+	#[Required]
+	public string $required;
+	#[ModelMapping(arrayValueClassName: LocalIgnoredItem::class)]
+	public array $entries = [];
+	public string $input = '';
+}
+
+class LocalIgnoredItem
+{
+	#[ModelMapping(name: 'has_result', ignore: true)]
+	public bool $hasResult = false;
 }

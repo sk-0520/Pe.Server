@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace PeServer\App\Models\Domain\Page\Tool;
 
 use Exception;
+use JsonException;
 use PeServer\App\Models\Domain\Page\PageLogicBase;
+use PeServer\App\Models\Domain\Page\Tool\ToolJsonModel;
 use PeServer\Core\Mvc\Logic\LogicCallMode;
 use PeServer\Core\Mvc\Logic\LogicParameter;
 
 /**
- * @extends PageLogicBase<object>
+ * @extends PageLogicBase<ToolJsonModel>
  */
 class ToolJsonLogic extends PageLogicBase
 {
@@ -21,66 +23,42 @@ class ToolJsonLogic extends PageLogicBase
 
 	#region PageLogicBase
 
-	protected function startup(LogicCallMode $callMode): void
-	{
-		$this->registerParameterKeys([
-			'tool_json_input',
-			'tool_json_kind',
-			'tool_json_result',
-			'has_result',
-		], true);
-
-		$this->setValue('has_result', false);
-	}
-
-	protected function validateImpl(LogicCallMode $callMode): void
-	{
-		if ($callMode === LogicCallMode::Initialize) {
-			return;
-		}
-
-		$this->validation('tool_json_input', function (string $key, string $value) {
-			$this->validator->isNotEmpty($key, $value);
-		});
-
-		$this->validation('tool_json_kind', function (string $key, string $value) {
-			$this->validator->isNotEmpty($key, $value);
-			$this->validator->isMatch($key, '/format|minify/', $value);
-		});
-	}
+	protected ?string $modelClassName = ToolJsonModel::class;
+	protected array $validateCallModes = [LogicCallMode::Submit];
 
 	protected function executeImpl(LogicCallMode $callMode): void
 	{
 		if ($callMode === LogicCallMode::Initialize) {
-			$this->setValue('tool_json_kind', 'encode');
+			$this->model->kind = ''; // @phpstan-ignore allowedValues.assignment
 			return;
 		}
 
-		$input = $this->getRequest('tool_json_input');
-		$kind = $this->getRequest('tool_json_kind');
-
 		try {
-			$json = json_decode($input, true, 1024, JSON_THROW_ON_ERROR);
-		} catch (Exception $ex) {
+			$json = json_decode($this->model->input, true, 1024, JSON_THROW_ON_ERROR);
+		} catch (JsonException $ex) {
 			$this->addError('tool_json_input', strval(($ex)));
 			return;
 		}
 
-		switch ($kind) {
-			case 'format':
-				$result = json_encode($json, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
-				break;
+		try {
+			switch ($this->model->kind) {
+				case 'format':
+					$this->model->result = json_encode($json, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+					break;
 
-			case 'minify':
-				$result = json_encode($json);
-				break;
+				case 'minify':
+					$this->model->result = json_encode($json, JSON_THROW_ON_ERROR);
+					break;
 
-			default:
-				throw new Exception('kind');
+				default:
+					throw new Exception('kind');
+			}
+		} catch (JsonException $ex) {
+			$this->addError('tool_json_input', $ex->getMessage());
+			return;
 		}
 
-		$this->setValue('has_result', true);
-		$this->setValue('tool_json_result', $result);
+		$this->model->hasResult = true;
 	}
 
 	#endregion

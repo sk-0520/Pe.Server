@@ -18,8 +18,8 @@ use PeServer\Core\Throws\InvalidOperationException;
 use PeServer\Core\Throws\NotImplementedException;
 
 /**
- * @template TRequestModel of object
- * @extends PageLogicBase<TRequestModel>
+ * @template TModel of object
+ * @extends PageLogicBase<TModel>
  */
 abstract class ManagementDatabaseBase extends PageLogicBase
 {
