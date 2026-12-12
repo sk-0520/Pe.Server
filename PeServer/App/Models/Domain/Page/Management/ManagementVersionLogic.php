@@ -26,6 +26,9 @@ use PeServer\Core\Mvc\Logic\LogicParameter;
 use PeServer\Core\Mvc\Validator;
 use PeServer\Core\Text;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class ManagementVersionLogic extends PageLogicBase
 {
 	public function __construct(LogicParameter $parameter, private AppConfiguration $config, private AppDatabaseCache $dbCache)

@@ -15,6 +15,9 @@ use PeServer\Core\Mvc\Logic\LogicParameter;
 use PeServer\Core\Text;
 use PeServer\Core\TypeUtility;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class AjaxPluginCategoryCreateLogic extends PageLogicBase
 {
 	public function __construct(LogicParameter $parameter, private AppDatabaseCache $dbCache)

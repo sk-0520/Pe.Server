@@ -17,6 +17,9 @@ use PeServer\Core\Mvc\ILogicFactory;
 use PeServer\Core\Mvc\Logic\LogicCallMode;
 use PeServer\Core\Mvc\Logic\LogicParameter;
 
+/**
+ * @extends ApiLogicBase<object>
+ */
 class DevelopmentApiInitializeLogic extends ApiLogicBase
 {
 	public function __construct(

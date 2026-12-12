@@ -16,6 +16,9 @@ use PeServer\Core\I18n;
 use PeServer\Core\Mvc\Logic\LogicCallMode;
 use PeServer\Core\Mvc\Logic\LogicParameter;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class AccountUserEditLogic extends PageLogicBase
 {
 	public function __construct(LogicParameter $parameter, private AppDatabaseCache $dbCache)

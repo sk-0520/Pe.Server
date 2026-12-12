@@ -24,6 +24,9 @@ use PeServer\Core\Mvc\Logic\LogicParameter;
 use PeServer\Core\Text;
 use PeServer\Core\TypeUtility;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class ManagementDefaultPluginLogic extends PageLogicBase
 {
 	/** @var array{item:DefaultPlugin,registered:bool}[] */

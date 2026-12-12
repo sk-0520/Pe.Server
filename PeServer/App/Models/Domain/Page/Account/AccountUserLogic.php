@@ -14,6 +14,9 @@ use PeServer\App\Models\Dao\Entities\UsersEntityDao;
 use PeServer\App\Models\Dao\Entities\PluginsEntityDao;
 use PeServer\Core\Collections\Arr;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class AccountUserLogic extends PageLogicBase
 {
 	public function __construct(LogicParameter $parameter)

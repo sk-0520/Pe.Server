@@ -14,6 +14,9 @@ use PeServer\Core\Mvc\Logic\LogicCallMode;
 use PeServer\Core\Mvc\Logic\LogicParameter;
 use PeServer\Core\SizeConverter;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class ManagementControlBackupListLogic extends PageLogicBase
 {
 	public function __construct(LogicParameter $parameter, private AppArchiver $appArchiver)

@@ -18,6 +18,10 @@ use PeServer\Core\Text;
 use PeServer\Core\Throws\NotImplementedException;
 use PeServer\Core\Utc;
 
+/**
+ * @template TModel of object
+ * @extends DomainLogicBase<TModel>
+ */
 abstract class ApiLogicBase extends DomainLogicBase
 {
 	#region define
@@ -114,11 +118,9 @@ abstract class ApiLogicBase extends DomainLogicBase
 						$userId = $userDomainDao->selectUserIdFromApiKey($apiKey, $secret);
 
 						if ($userId !== null) {
-							$this->auditUserInfo = new class ($userId) implements IAuditUserInfo
+							$this->auditUserInfo = new class($userId) implements IAuditUserInfo
 							{
-								public function __construct(private string $userId)
-								{
-								}
+								public function __construct(private string $userId) {}
 
 								//[IAuditUserInfo]
 

@@ -23,6 +23,9 @@ use PeServer\Core\Mvc\Content\FileCleanupStream;
 use PeServer\Core\Throws\InvalidOperationException;
 
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class ManagementLogDetailLogic extends PageLogicBase
 {
 	public function __construct(LogicParameter $parameter, private AppConfiguration $config, private AppTemporary $appTemporary)

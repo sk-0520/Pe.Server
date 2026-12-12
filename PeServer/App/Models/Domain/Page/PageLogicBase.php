@@ -10,6 +10,10 @@ use PeServer\App\Models\Data\SessionAccount;
 use PeServer\App\Models\SessionKey;
 use PeServer\Core\Mvc\Logic\LogicParameter;
 
+/**
+ * @template TModel of object
+ * @extends DomainLogicBase<TModel>
+ */
 abstract class PageLogicBase extends DomainLogicBase
 {
 	#region define
@@ -33,7 +37,7 @@ abstract class PageLogicBase extends DomainLogicBase
 
 		$account = $this->requireSession(SessionKey::ACCOUNT);
 
-		return new class ($account) implements IAuditUserInfo
+		return new class($account) implements IAuditUserInfo
 		{
 			private string $userId;
 

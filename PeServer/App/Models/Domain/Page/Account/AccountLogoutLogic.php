@@ -10,6 +10,9 @@ use PeServer\Core\Mvc\Logic\LogicParameter;
 use PeServer\App\Models\SessionKey;
 use PeServer\App\Models\Domain\Page\PageLogicBase;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class AccountLogoutLogic extends PageLogicBase
 {
 	public function __construct(LogicParameter $parameter)

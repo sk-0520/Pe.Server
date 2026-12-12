@@ -9,6 +9,9 @@ use PeServer\Core\Mvc\Logic\LogicParameter;
 use PeServer\App\Models\AppConfiguration;
 use PeServer\App\Models\Domain\Page\PageLogicBase;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class HomeContactLogic extends PageLogicBase
 {
 	public function __construct(LogicParameter $parameter, private AppConfiguration $config)

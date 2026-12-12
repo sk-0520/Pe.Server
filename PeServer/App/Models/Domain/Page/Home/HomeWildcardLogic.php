@@ -18,6 +18,9 @@ use PeServer\Core\ProgramContext;
 use PeServer\Core\Text;
 use PeServer\Core\Throws\HttpStatusException;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class HomeWildcardLogic extends PageLogicBase
 {
 	public function __construct(LogicParameter $parameter, private ProgramContext $programContext)

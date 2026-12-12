@@ -22,6 +22,9 @@ use PeServer\Core\Mvc\Validator;
 use PeServer\Core\Regex;
 use PeServer\Core\Text;
 
+/**
+ * @extends ManagementDatabaseBase<object>
+ */
 class ManagementDatabaseMaintenanceLogic extends ManagementDatabaseBase
 {
 	public function __construct(LogicParameter $parameter, AppConfiguration $appConfig)

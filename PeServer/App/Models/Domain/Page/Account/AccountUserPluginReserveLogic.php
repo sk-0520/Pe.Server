@@ -18,6 +18,9 @@ use PeServer\Core\Mvc\Logic\LogicParameter;
 use PeServer\Core\Text;
 use PeServer\Core\Uuid;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class AccountUserPluginReserveLogic extends PageLogicBase
 {
 	public function __construct(LogicParameter $parameter, private AppDatabaseCache $dbCache)

@@ -8,6 +8,9 @@ use PeServer\App\Models\Domain\Page\PageLogicBase;
 use PeServer\Core\Mvc\Logic\LogicCallMode;
 use PeServer\Core\Mvc\Logic\LogicParameter;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class ToolIndexLogic extends PageLogicBase
 {
 	public function __construct(LogicParameter $parameter)

@@ -48,6 +48,7 @@ use ReflectionClass;
  * コントローラから呼び出されるロジック基底処理。
  *
  * @phpstan-import-type SameSiteAlias from CookieOptions
+ * @template TModel of object
  */
 abstract class LogicBase implements IValidationReceiver
 {
@@ -110,11 +111,26 @@ abstract class LogicBase implements IValidationReceiver
 	 */
 	protected Validator $validator;
 
+	/**
+	 * @var class-string<TModel>|null
+	 */
+	protected ?string $modelClassName = null;
+
 	/** @var LogicCallMode[] */
 	protected array $validateCallModes = [];
 
-	/** @var RequestParsedResult<object>|null */
+	/** @var RequestParsedResult<TModel>|null */
 	private ?RequestParsedResult $parsedResult = null;
+
+	/** @var TModel */
+	protected object $model {
+		get {
+			if ($this->parsedResult === null) {
+				throw new InvalidOperationException('Request model has not been parsed.');
+			}
+			return $this->parsedResult->model;
+		}
+	}
 
 	/**
 	 * 応答データ。
@@ -155,45 +171,6 @@ abstract class LogicBase implements IValidationReceiver
 
 	#region function
 
-	/**
-	 * リクエストモデルのクラスを取得する。null の場合はモデル解析を行わない。
-	 *
-	 * @return class-string|null
-	 */
-	protected function getModelClass(): ?string
-	{
-		return null;
-	}
-
-	/**
-	 * @template TModel of object
-	 * @param class-string<TModel> $className
-	 * @return RequestParsedResult<TModel>
-	 */
-	protected function getRequestModel(string $className): RequestParsedResult
-	{
-		return (new RequestParser($this->request))->parse($className);
-	}
-
-	/**
-	 * 解析済みのリクエストモデルを取得する。
-	 *
-	 * @template TModel of object
-	 * @param class-string<TModel> $className
-	 * @return TModel
-	 * @throws InvalidOperationException モデル未解析または型不一致。
-	 */
-	protected function getModel(string $className): object
-	{
-		if ($this->parsedResult === null) {
-			throw new InvalidOperationException('Request model has not been parsed.');
-		}
-		$model = $this->parsedResult->model;
-		if (!$model instanceof $className) {
-			throw new InvalidOperationException("Request model is not an instance of $className.");
-		}
-		return $model;
-	}
 
 	/**
 	 * 要求データの取得。
@@ -580,11 +557,15 @@ abstract class LogicBase implements IValidationReceiver
 	public function run(LogicCallMode $callMode): bool
 	{
 		try {
-			$this->parsedResult = null;
-			$modelClass = $this->getModelClass();
-			if ($modelClass !== null) {
-				$this->parsedResult = $this->getRequestModel($modelClass);
+			if (!Arr::isNullOrEmpty($this->validateCallModes)) {
+				if ($this->modelClassName === null) {
+					throw new InvalidOperationException("modelClassName");
+				}
+
+				$requestParser = new RequestParser($this->request);
+				$this->parsedResult = $requestParser->parse($this->modelClassName);
 			}
+
 			$this->startup($callMode);
 
 			$parsedResult = $this->parsedResult;

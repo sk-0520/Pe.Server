@@ -17,6 +17,9 @@ use PeServer\App\Models\Domain\Api\ApiLogicBase;
 use PeServer\App\Models\Dao\Entities\UsersEntityDao;
 use PeServer\App\Models\Dao\Entities\UserAuthenticationsEntityDao;
 
+/**
+ * @extends ApiLogicBase<object>
+ */
 class DevelopmentApiAdministratorLogic extends ApiLogicBase
 {
 	public function __construct(LogicParameter $parameter, private AppCryptography $cryptography)

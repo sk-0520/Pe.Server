@@ -21,6 +21,9 @@ use PeServer\App\Models\Dao\Entities\UsersEntityDao;
 use PeServer\App\Models\Dao\Entities\UserAuthenticationsEntityDao;
 use PeServer\Core\Collections\Arr;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class ManagementSetupLogic extends PageLogicBase
 {
 	public function __construct(LogicParameter $parameter, private AppCryptography $cryptography)

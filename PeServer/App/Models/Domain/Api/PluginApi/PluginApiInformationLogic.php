@@ -12,6 +12,9 @@ use PeServer\App\Models\ResponseJson;
 use PeServer\Core\Collections\Arr;
 use PeServer\Core\Uuid;
 
+/**
+ * @extends ApiLogicBase<object>
+ */
 class PluginApiInformationLogic extends ApiLogicBase
 {
 	public function __construct(LogicParameter $parameter, private AppDatabaseCache $dbCache)

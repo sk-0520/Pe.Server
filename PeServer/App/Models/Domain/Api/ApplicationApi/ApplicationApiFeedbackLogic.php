@@ -22,6 +22,9 @@ use PeServer\Core\Mvc\Logic\LogicCallMode;
 use PeServer\Core\Mvc\Logic\LogicParameter;
 use PeServer\Core\Throws\NotImplementedException;
 
+/**
+ * @extends ApiLogicBase<object>
+ */
 class ApplicationApiFeedbackLogic extends ApiLogicBase
 {
 	#region variable
