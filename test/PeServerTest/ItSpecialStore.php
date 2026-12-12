@@ -55,6 +55,11 @@ final class ItSpecialStore extends SpecialStore
 		return $this->getMethod($name, $fallbackValue);
 	}
 
+	public function getGetRaw(string $name, mixed $fallbackValue = null): mixed
+	{
+		return $this->getRawMethod($name, $fallbackValue);
+	}
+
 	public function tryGetGet(string $name, ?string &$result): bool
 	{
 		return $this->tryMethodGet($name, $result);
@@ -73,6 +78,11 @@ final class ItSpecialStore extends SpecialStore
 	public function getPost(string $name, string $fallbackValue = Text::EMPTY): string
 	{
 		return $this->getMethod($name, $fallbackValue);
+	}
+
+	public function getPostRaw(string $name, mixed $fallbackValue = null): mixed
+	{
+		return $this->getRawMethod($name, $fallbackValue);
 	}
 
 	public function tryPostGet(string $name, ?string &$result): bool
@@ -123,6 +133,16 @@ final class ItSpecialStore extends SpecialStore
 		assert($this->body->content instanceof Dictionary);
 		$result = $this->body->content->getArray()[$name] ?? $fallbackValue;
 		return $result;
+	}
+
+	private function getRawMethod(string $name, mixed $fallbackValue = null): mixed
+	{
+		if (!$this->body) {
+			return $fallbackValue;
+		}
+
+		assert($this->body->content instanceof Dictionary);
+		return $this->body->content->getArray()[$name] ?? $fallbackValue;
 	}
 
 	private function tryMethodGet(string $name, ?string &$result): bool

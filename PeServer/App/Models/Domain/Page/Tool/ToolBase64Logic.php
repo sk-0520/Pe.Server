@@ -10,70 +10,51 @@ use PeServer\Core\Mvc\Logic\LogicCallMode;
 use PeServer\Core\Mvc\Logic\LogicParameter;
 
 /**
- * @extends PageLogicBase<object>
+ * @extends PageLogicBase<ToolBase64Model>
  */
 class ToolBase64Logic extends PageLogicBase
 {
 	public function __construct(LogicParameter $parameter)
 	{
 		parent::__construct($parameter);
+		$this->modelClassName = ToolBase64Model::class;
+		$this->validateCallModes = [LogicCallMode::Submit];
 	}
 
 	#region PageLogicBase
 
 	protected function startup(LogicCallMode $callMode): void
 	{
-		$this->registerParameterKeys([
-			'tool_base64_input',
-			'tool_base64_kind',
-			'tool_base64_result',
-			'has_result',
-		], true);
-
-		$this->setValue('has_result', false);
-	}
-
-	protected function validateImpl(LogicCallMode $callMode): void
-	{
-		if ($callMode === LogicCallMode::Initialize) {
-			return;
-		}
-
-		$this->validation('tool_base64_input', function (string $key, string $value) {
-			$this->validator->isNotEmpty($key, $value);
-		});
-
-		$this->validation('tool_base64_kind', function (string $key, string $value) {
-			$this->validator->isNotEmpty($key, $value);
-			$this->validator->isMatch($key, '/encode|decode/', $value);
-		});
+		$this->setValue('tool_base64_input', $this->model->input);
+		$this->setValue('tool_base64_kind', $this->model->kind);
+		$this->setValue('tool_base64_result', $this->model->result);
+		$this->setValue('has_result', $this->model->hasResult);
 	}
 
 	protected function executeImpl(LogicCallMode $callMode): void
 	{
 		if ($callMode === LogicCallMode::Initialize) {
-			$this->setValue('tool_base64_kind', 'encode');
+			$this->model->kind = 'encode';
+			$this->setValue('tool_base64_kind', $this->model->kind);
 			return;
 		}
 
-		$input = $this->getRequest('tool_base64_input');
-		$kind = $this->getRequest('tool_base64_kind');
-
-		switch ($kind) {
+		switch ($this->model->kind) {
 			case 'encode':
-				$result = base64_encode($input);
+				$this->model->result = base64_encode($this->model->input);
 				break;
 
 			case 'decode':
-				$result = base64_decode($input);
+				$this->model->result = base64_decode($this->model->input);
 				break;
 
 			default:
 				throw new Exception('kind');
 		}
 
-		$this->setValue('has_result', true);
-		$this->setValue('tool_base64_result', $result);
+		$this->model->hasResult = true;
+		$this->setValue('has_result', $this->model->hasResult);
+		$this->setValue('tool_base64_result', $this->model->result);
 	}
 
 	#endregion

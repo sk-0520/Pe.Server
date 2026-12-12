@@ -32,6 +32,12 @@
 	"request.model.validation.allowed_values": {
 		"*": "入力可能な値を選択してください"
 	},
+	"request.model.validation.required": {
+		"*": "未入力です"
+	},
+	"request.model.validation.type": {
+		"*": "入力値の形式が正しくありません"
+	},
 	"message": {
 		"flash": {
 			"updated_user": {

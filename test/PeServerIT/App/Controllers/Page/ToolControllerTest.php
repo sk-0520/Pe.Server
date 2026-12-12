@@ -60,6 +60,21 @@ class ToolControllerTest extends ItControllerClass
 		$this->assertCount(1, $actual->html->path()->collections("//ul[contains(@class,'value-error')]"));
 	}
 
+	public function test_base64_rejects_partial_kind_match(): void
+	{
+		$actual = $this->call(HttpMethod::Post, '/tool/base64', new ItOptions(
+			body: ItBody::form([
+				'tool_base64_input' => 'Pe',
+				'tool_base64_kind' => 'not-encode',
+				'has_result' => 'true',
+			])
+		));
+		$this->assertStatusOK($actual);
+		$this->assertValue('Pe', $actual->html->path()->collections("//textarea[@name='tool_base64_input']")->single());
+		$this->assertCount(1, $actual->html->path()->collections("//li[text()='入力可能な値を選択してください']"));
+		$this->assertCount(0, $actual->html->path()->collections("//pre[@data-clipboard='block']"));
+	}
+
 	public function test_json_post(): void
 	{
 		$actual = $this->call(HttpMethod::Post, '/tool/json', new ItOptions(

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace PeServerUT\App\Models\Domain\Page\Tool;
 
-use Exception;
 use PeServer\App\Models\Domain\Page\Tool\ToolBase64Logic;
 use PeServer\Core\Environment;
 use PeServer\Core\Http\HttpHeader;
@@ -22,7 +21,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 class ToolBase64LogicTest extends TestClass
 {
 	/**
-	 * @param array<string,string> $values
+	 * @param array<string,mixed> $values
 	 */
 	private function createLogic(HttpMethod $method, array $values = []): ToolBase64Logic
 	{
@@ -109,9 +108,11 @@ class ToolBase64LogicTest extends TestClass
 		$this->assertSame([], $view->errors);
 	}
 
-	#[TestWith([[], '', '', ['tool_base64_input' => ['未入力です'], 'tool_base64_kind' => ['未入力です', '入力可能なパターンを入力してください']]])]
+	#[TestWith([[], '', '', ['tool_base64_input' => ['未入力です'], 'tool_base64_kind' => ['未入力です', '入力可能な値を選択してください']]])]
 	#[TestWith([['tool_base64_input' => " \n　", 'tool_base64_kind' => 'encode'], '', 'encode', ['tool_base64_input' => ['未入力です']]])]
-	#[TestWith([['tool_base64_input' => ' Pe ', 'tool_base64_kind' => 'invalid'], 'Pe', 'invalid', ['tool_base64_kind' => ['入力可能なパターンを入力してください']]])]
+	#[TestWith([['tool_base64_input' => ' Pe ', 'tool_base64_kind' => 'invalid'], 'Pe', 'invalid', ['tool_base64_kind' => ['入力可能な値を選択してください']]])]
+	#[TestWith([['tool_base64_input' => 'Pe', 'tool_base64_kind' => 'not-encode'], 'Pe', 'not-encode', ['tool_base64_kind' => ['入力可能な値を選択してください']]])]
+	#[TestWith([['tool_base64_input' => 'Pe', 'tool_base64_kind' => 'Encode'], 'Pe', 'Encode', ['tool_base64_kind' => ['入力可能な値を選択してください']]])]
 	public function test_submit_validation_errors_preserve_display_values(
 		array $input,
 		string $expectedInput,
@@ -147,20 +148,16 @@ class ToolBase64LogicTest extends TestClass
 		$this->assertSame(['tool_base64_input' => ['未入力です']], $view->errors);
 	}
 
-	public function test_partial_kind_match_reaches_unknown_kind_exception(): void
+	public function test_non_string_input_is_a_validation_error(): void
 	{
 		$logic = $this->createLogic(HttpMethod::Post, [
-			'tool_base64_input' => 'Pe',
-			'tool_base64_kind' => 'not-encode',
+			'tool_base64_input' => ['Pe'],
+			'tool_base64_kind' => 'encode',
 		]);
 
-		try {
-			$logic->run(LogicCallMode::Submit);
-			$this->fail('不明な kind は例外になる必要があります。');
-		} catch (Exception $exception) {
-			$this->assertSame('kind', $exception->getMessage());
-		}
-		$this->assertSame([], $logic->getViewData()->errors);
+		$this->assertFalse($logic->run(LogicCallMode::Submit));
+		$this->assertSame(['tool_base64_input' => ['入力値の形式が正しくありません']], $logic->getViewData()->errors);
+		$this->assertSame('', $logic->getViewData()->values['tool_base64_input']);
 		$this->assertFalse($logic->getViewData()->values['has_result']);
 	}
 }
