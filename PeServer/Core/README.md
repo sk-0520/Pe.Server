@@ -14,12 +14,13 @@ Webアプリのコア部分。
 
 ## リクエストモデル
 
-`LogicBase` の派生クラスで `$modelClassName` にモデルクラスを設定し、
+`LogicBase` の派生クラスで `$requestModelClassName` にリクエストモデルのクラスを設定し、
 `$validateCallModes` に1つ以上のモードを指定すると、
 `run()` 時に `startup()` より先にリクエストが解析される。
+型引数 `TRequestModel` にはリクエストモデルの型を指定する。
 `$validateCallModes` の既定値は空配列で、その場合はモデルを解析しない。
-モードが指定されているのに `$modelClassName` が `null` の場合は例外となる。
-解析済みモデルは派生クラスから `$this->model` で取得でき、未解析時の取得は例外となる。
+モードが指定されているのに `$requestModelClassName` が `null` の場合は例外となる。
+解析済みモデルは派生クラスから `$this->requestModel` で取得でき、未解析時の取得は例外となる。
 
 `$validateCallModes` に指定したモードでは解析時の検証エラーをロジックに転送し、
 エラーがあれば `validateImpl()` と `executeImpl()` を呼び出さない。
