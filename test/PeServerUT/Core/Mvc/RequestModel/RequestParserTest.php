@@ -243,6 +243,31 @@ class RequestParserTest extends TestClass
 		$this->assertSame('original', $result->model->protectedValue());
 		$this->assertSame('original', LocalExcludedModel::$staticValue);
 	}
+
+	public function test_ignored_properties_are_not_mapped_or_validated(): void
+	{
+		$result = $this->jsonParser([
+			'has_result' => 'invalid',
+			'hasResult' => true,
+			'entries' => [['has_result' => true]],
+			'input' => 'mapped',
+		])->parse(LocalIgnoredModel::class);
+
+		$this->assertTrue($result->isValid());
+		$this->assertFalse($result->model->hasResult);
+		$this->assertFalse($result->model->entries[0]->hasResult);
+		$this->assertSame('mapped', $result->model->input);
+		$this->assertFalse((new ReflectionProperty(LocalIgnoredModel::class, 'required'))->isInitialized($result->model));
+	}
+
+	public function test_ignored_property_is_not_mapped_from_form(): void
+	{
+		$request = new HttpRequest(new LocalRequestStore([]), HttpMethod::Post, new HttpHeader(), ['has_result' => '1']);
+		$result = (new RequestParser($request))->parse(LocalIgnoredModel::class);
+
+		$this->assertTrue($result->isValid());
+		$this->assertFalse($result->model->hasResult);
+	}
 }
 
 class LocalRequestStore extends SpecialStore
@@ -398,4 +423,22 @@ class LocalExcludedModel
 	{
 		return $this->protectedValue;
 	}
+}
+
+class LocalIgnoredModel
+{
+	#[ModelMapping(name: 'has_result', ignore: true)]
+	public bool $hasResult = false;
+	#[ModelMapping(ignore: true)]
+	#[Required]
+	public string $required;
+	#[ModelMapping(arrayValueClassName: LocalIgnoredItem::class)]
+	public array $entries = [];
+	public string $input = '';
+}
+
+class LocalIgnoredItem
+{
+	#[ModelMapping(name: 'has_result', ignore: true)]
+	public bool $hasResult = false;
 }

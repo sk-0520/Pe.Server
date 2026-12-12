@@ -223,6 +223,9 @@ class RequestParser
 
 			$attributes = $property->getAttributes(ModelMapping::class);
 			$mapping = $attributes === [] ? new ModelMapping() : $attributes[0]->newInstance();
+			if ($mapping->ignore) {
+				continue;
+			}
 			$name = $mapping->name !== '' ? $mapping->name : $property->getName();
 			$key = $prefix . $name;
 
@@ -291,6 +294,7 @@ class RequestParser
 	 * リクエストからモデルを作成し、項目ごとのエラーを収集する。
 	 *
 	 * public の非 static・非 readonly プロパティを対象とする。
+	 * ModelMapping の ignore が true のプロパティはマッピングと検証を行わない。
 	 * 未指定、null、空文字は初期値があれば初期値を使う。
 	 * 型変換エラーがある項目は検証せず、他の項目の処理は続行する。
 	 * 配列要素のエラーキーは `items.0.name` の形式とする。

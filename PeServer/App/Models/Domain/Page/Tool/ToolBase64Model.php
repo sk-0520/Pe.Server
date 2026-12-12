@@ -20,7 +20,7 @@ class ToolBase64Model
 	public string $kind = "";
 	#[ModelMapping("tool_base64_result")]
 	public string $result = "";
-	#[ModelMapping("has_result")]
+	#[ModelMapping("has_result", ignore: true)]
 	public bool $hasResult = false;
 
 	#endregion
