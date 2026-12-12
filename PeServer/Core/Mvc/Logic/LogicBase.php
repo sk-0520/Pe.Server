@@ -26,9 +26,10 @@ use PeServer\Core\Mvc\Content\StaticDataContent;
 use PeServer\Core\Mvc\Logic\IValidationReceiver;
 use PeServer\Core\Mvc\Logic\LogicCallMode;
 use PeServer\Core\Mvc\Logic\LogicParameter;
-use PeServer\Core\Mvc\Logic\RequestParser;
 use PeServer\Core\Mvc\Logic\UploadedFile;
 use PeServer\Core\Mvc\Logic\Validator;
+use PeServer\Core\Mvc\RequestModel\RequestParsedResult;
+use PeServer\Core\Mvc\RequestModel\RequestParser;
 use PeServer\Core\Mvc\Template\TemplateParameter;
 use PeServer\Core\ReflectionUtility;
 use PeServer\Core\Serialization\IMapper;
@@ -109,6 +110,12 @@ abstract class LogicBase implements IValidationReceiver
 	 */
 	protected Validator $validator;
 
+	/** @var LogicCallMode[] */
+	protected array $validateCallModes = [];
+
+	/** @var RequestParsedResult<object>|null */
+	private ?RequestParsedResult $parsedResult = null;
+
 	/**
 	 * 応答データ。
 	 */
@@ -147,6 +154,46 @@ abstract class LogicBase implements IValidationReceiver
 	}
 
 	#region function
+
+	/**
+	 * リクエストモデルのクラスを取得する。null の場合はモデル解析を行わない。
+	 *
+	 * @return class-string|null
+	 */
+	protected function getModelClass(): ?string
+	{
+		return null;
+	}
+
+	/**
+	 * @template TModel of object
+	 * @param class-string<TModel> $className
+	 * @return RequestParsedResult<TModel>
+	 */
+	protected function getRequestModel(string $className): RequestParsedResult
+	{
+		return (new RequestParser($this->request))->parse($className);
+	}
+
+	/**
+	 * 解析済みのリクエストモデルを取得する。
+	 *
+	 * @template TModel of object
+	 * @param class-string<TModel> $className
+	 * @return TModel
+	 * @throws InvalidOperationException モデル未解析または型不一致。
+	 */
+	protected function getModel(string $className): object
+	{
+		if ($this->parsedResult === null) {
+			throw new InvalidOperationException('Request model has not been parsed.');
+		}
+		$model = $this->parsedResult->model;
+		if (!$model instanceof $className) {
+			throw new InvalidOperationException("Request model is not an instance of $className.");
+		}
+		return $model;
+	}
 
 	/**
 	 * 要求データの取得。
@@ -479,7 +526,10 @@ abstract class LogicBase implements IValidationReceiver
 	 * @param LogicCallMode $callMode 呼び出し。
 	 * @return void
 	 */
-	abstract protected function validateImpl(LogicCallMode $callMode): void;
+	protected function validateImpl(LogicCallMode $callMode): void
+	{
+		//NOP
+	}
 
 	/**
 	 * 実行ロジック実装。
@@ -530,7 +580,24 @@ abstract class LogicBase implements IValidationReceiver
 	public function run(LogicCallMode $callMode): bool
 	{
 		try {
+			$this->parsedResult = null;
+			$modelClass = $this->getModelClass();
+			if ($modelClass !== null) {
+				$this->parsedResult = $this->getRequestModel($modelClass);
+			}
 			$this->startup($callMode);
+
+			$parsedResult = $this->parsedResult;
+			if ($parsedResult !== null && Arr::containsValue($this->validateCallModes, $callMode)) {
+				foreach ($parsedResult->items as $key => $items) {
+					foreach ($items as $item) {
+						$this->addError($key, $item->message);
+					}
+				}
+				if (!$parsedResult->isValid()) {
+					return false;
+				}
+			}
 
 			$this->validate($callMode);
 			if ($this->hasError()) {
