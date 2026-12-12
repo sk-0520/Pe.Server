@@ -24,7 +24,6 @@ use PeServer\Core\Throws\InvalidOperationException;
 use PeServerTest\TestClass;
 use ReflectionProperty;
 use RuntimeException;
-use stdClass;
 
 class LogicBaseTest extends TestClass
 {
@@ -58,7 +57,7 @@ class LogicBaseTest extends TestClass
 
 		$this->assertTrue($logic->run(LogicCallMode::Submit));
 		$this->assertContains('execute', $logic->events);
-		$this->assertSame('value', $logic->model(LocalRequestModel::class)->name);
+		$this->assertSame('value', $logic->model()->name);
 		$this->assertSame('value', $logic->startupName);
 	}
 
@@ -68,7 +67,7 @@ class LogicBaseTest extends TestClass
 
 		$this->assertTrue($logic->run(LogicCallMode::Initialize));
 		$this->assertContains('execute', $logic->events);
-		$this->assertSame('initial', $logic->model(LocalRequestModel::class)->title);
+		$this->assertSame('initial', $logic->model()->title);
 	}
 
 	public function test_run_stops_on_validation_error(): void
@@ -103,13 +102,13 @@ class LogicBaseTest extends TestClass
 
 	public function test_model_is_available_in_startup_without_calling_parent(): void
 	{
-		$logic = new LocalPlainLogic($this->createParameter(['name' => 'request value']), LocalRequestModel::class);
+		$logic = new LocalPlainLogic($this->createParameter(['name' => 'request value']), LocalRequestModel::class, [LogicCallMode::Submit]);
 		$logic->setViewName('view value');
 
 		$this->assertTrue($logic->run(LogicCallMode::Submit));
 		$this->assertSame(['startup', 'validate', 'execute', 'cleanup'], $logic->events);
 		$this->assertSame('request value', $logic->startupName);
-		$this->assertSame('request value', $logic->model(LocalRequestModel::class)->name);
+		$this->assertSame('request value', $logic->model()->name);
 		$this->assertSame(['name' => 'view value'], $logic->getViewData()->values);
 	}
 
@@ -128,19 +127,21 @@ class LogicBaseTest extends TestClass
 
 		$this->assertTrue($logic->run(LogicCallMode::Initialize));
 		$this->assertSame(['startup', 'validate', 'execute', 'cleanup'], $logic->events);
-		$model = $logic->model(LocalRequestModel::class);
+		$model = $logic->model();
 		$this->assertSame('initial', $model->title);
 		$this->assertFalse((new ReflectionProperty(LocalRequestModel::class, 'name'))->isInitialized($model));
 		$this->assertSame([], $logic->getViewData()->errors);
 	}
 
-	public function test_default_validation_modes_do_not_forward_parse_errors(): void
+	public function test_default_validation_modes_do_not_parse_model(): void
 	{
-		$logic = new LocalPlainLogic($this->createParameter(), LocalRequestModel::class);
+		$logic = new LocalPlainLogic($this->createParameter(), LocalCountModel::class);
 
 		$this->assertTrue($logic->run(LogicCallMode::Submit));
 		$this->assertSame(['startup', 'validate', 'execute', 'cleanup'], $logic->events);
 		$this->assertSame([], $logic->getViewData()->errors);
+		$this->expectException(InvalidOperationException::class);
+		$logic->model();
 	}
 
 	public function test_initialize_can_enable_validation(): void
@@ -161,15 +162,15 @@ class LogicBaseTest extends TestClass
 		$this->assertArrayHasKey('count', $logic->getViewData()->errors);
 		$this->assertSame(['count' => 'invalid'], $logic->getViewData()->values);
 		$this->assertSame(['startup', 'cleanup'], $logic->events);
-		$this->assertFalse((new ReflectionProperty(LocalCountModel::class, 'count'))->isInitialized($logic->model(LocalCountModel::class)));
+		$this->assertFalse((new ReflectionProperty(LocalCountModel::class, 'count'))->isInitialized($logic->model()));
 	}
 
-	public function test_get_model_returns_converted_typed_value(): void
+	public function test_model_returns_converted_typed_value(): void
 	{
 		$logic = new LocalPlainLogic($this->createParameter(['count' => '42']), LocalCountModel::class, [LogicCallMode::Submit]);
 
 		$this->assertTrue($logic->run(LogicCallMode::Submit));
-		$this->assertSame(42, $logic->model(LocalCountModel::class)->count);
+		$this->assertSame(42, $logic->model()->count);
 	}
 
 	public function test_legacy_validation_and_execution_errors_keep_lifecycle(): void
@@ -187,11 +188,11 @@ class LogicBaseTest extends TestClass
 		$this->assertSame(['test' => ['execution error']], $execution->getViewData()->errors);
 	}
 
-	public function test_get_model_requires_run_and_configured_model(): void
+	public function test_model_requires_run_and_configured_model(): void
 	{
 		$logic = new LocalPlainLogic($this->createParameter(), LocalRequestModel::class);
 		try {
-			$logic->model(LocalRequestModel::class);
+			$logic->model();
 			$this->fail('実行前のモデル取得は失敗する必要があります。');
 		} catch (InvalidOperationException) {
 			//NOP
@@ -200,20 +201,24 @@ class LogicBaseTest extends TestClass
 		$withoutModel = new LocalPlainLogic($this->createParameter());
 		$this->assertTrue($withoutModel->run(LogicCallMode::Submit));
 		$this->expectException(InvalidOperationException::class);
-		$withoutModel->model(LocalRequestModel::class);
+		$withoutModel->model();
 	}
 
-	public function test_get_model_rejects_mismatched_type(): void
+	public function test_validation_modes_require_model_class(): void
 	{
-		$logic = new LocalPlainLogic($this->createParameter(['name' => 'value']), LocalRequestModel::class);
-		$this->assertTrue($logic->run(LogicCallMode::Submit));
-		$this->expectException(InvalidOperationException::class);
-		$logic->model(stdClass::class);
+		$logic = new LocalPlainLogic($this->createParameter(), null, [LogicCallMode::Submit]);
+		try {
+			$logic->run(LogicCallMode::Submit);
+			$this->fail('モデルクラスが未設定の場合は失敗する必要があります。');
+		} catch (InvalidOperationException $exception) {
+			$this->assertSame('modelClassName', $exception->getMessage());
+		}
+		$this->assertSame(['cleanup'], $logic->events);
 	}
 
 	public function test_cleanup_runs_when_startup_throws(): void
 	{
-		$logic = new LocalPlainLogic($this->createParameter(['name' => 'value']), LocalRequestModel::class);
+		$logic = new LocalPlainLogic($this->createParameter(['name' => 'value']), LocalRequestModel::class, [LogicCallMode::Submit]);
 		$logic->throwInStartup = true;
 		try {
 			$logic->run(LogicCallMode::Submit);
@@ -226,7 +231,7 @@ class LogicBaseTest extends TestClass
 
 	public function test_cleanup_runs_when_model_parsing_throws(): void
 	{
-		$logic = new LocalPlainLogic($this->createParameter(), LocalThrowingModel::class);
+		$logic = new LocalPlainLogic($this->createParameter(), LocalThrowingModel::class, [LogicCallMode::Submit]);
 		try {
 			$logic->run(LogicCallMode::Submit);
 			$this->fail('例外が伝播する必要があります。');
@@ -247,7 +252,7 @@ class LogicBaseTest extends TestClass
 
 		$logic = (new LogicFactory($container))->createLogic(LocalFactoryModelLogic::class);
 		$this->assertTrue($logic->run(LogicCallMode::Submit));
-		$this->assertSame('factory', $logic->model(LocalRequestModel::class)->name);
+		$this->assertSame('factory', $logic->model()->name);
 	}
 }
 
@@ -259,6 +264,10 @@ class LocalRequestModel
 	public string $title;
 }
 
+/**
+ * @template TModel of object
+ * @extends LogicBase<TModel>
+ */
 class LocalPlainLogic extends LogicBase
 {
 	/** @var string[] */
@@ -270,30 +279,24 @@ class LocalPlainLogic extends LogicBase
 	public bool $registerViewCount = false;
 
 	/**
-	 * @param class-string|null $modelClass
+	 * @param class-string<TModel>|null $modelClass
 	 * @param LogicCallMode[]|null $modes
 	 */
-	public function __construct(LogicParameter $parameter, private ?string $modelClass = null, ?array $modes = null)
+	public function __construct(LogicParameter $parameter, ?string $modelClass = null, ?array $modes = null)
 	{
 		parent::__construct($parameter);
+		$this->modelClassName = $modelClass;
 		if ($modes !== null) {
 			$this->validateCallModes = $modes;
 		}
 	}
 
-	protected function getModelClass(): ?string
-	{
-		return $this->modelClass;
-	}
-
 	/**
-	 * @template TModel of object
-	 * @param class-string<TModel> $className
 	 * @return TModel
 	 */
-	public function model(string $className): object
+	public function model(): object
 	{
-		return $this->getModel($className);
+		return $this->model;
 	}
 
 	public function setViewName(string $value): void
@@ -307,8 +310,8 @@ class LocalPlainLogic extends LogicBase
 		if ($this->registerViewCount) {
 			$this->registerParameterKeys(['count'], true);
 		}
-		if ($this->modelClass === LocalRequestModel::class) {
-			$model = $this->getModel(LocalRequestModel::class);
+		if ($this->modelClassName === LocalRequestModel::class && $this->validateCallModes !== []) {
+			$model = $this->model;
 			$this->startupName = isset($model->name) ? $model->name : null;
 		}
 		if ($this->throwInStartup) {
@@ -338,6 +341,7 @@ class LocalPlainLogic extends LogicBase
 	}
 }
 
+/** @extends LocalPlainLogic<LocalRequestModel> */
 class LocalFactoryModelLogic extends LocalPlainLogic
 {
 	public function __construct(LogicParameter $parameter)
@@ -353,6 +357,7 @@ class LocalMultipleValidationModel
 	public int $count;
 }
 
+/** @extends LogicBase<LocalRequestModel> */
 class LocalUnconfiguredLogic extends LogicBase
 {
 	public bool $executed = false;
@@ -364,7 +369,7 @@ class LocalUnconfiguredLogic extends LogicBase
 
 	public function model(): object
 	{
-		return $this->getModel(LocalRequestModel::class);
+		return $this->model;
 	}
 
 	protected function executeImpl(LogicCallMode $callMode): void

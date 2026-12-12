@@ -122,6 +122,7 @@ abstract class LogicBase implements IValidationReceiver
 	/** @var RequestParsedResult<TModel>|null */
 	private ?RequestParsedResult $parsedResult = null;
 
+	//phpcs:disable PSR2.Classes.PropertyDeclaration.Multiple, PSR2.Classes.PropertyDeclaration.ScopeMissing, Generic.WhiteSpace.ScopeIndent.IncorrectExact -- プロパティフックの誤検出
 	/** @var TModel */
 	protected object $model {
 		get {
@@ -131,6 +132,7 @@ abstract class LogicBase implements IValidationReceiver
 			return $this->parsedResult->model;
 		}
 	}
+	//phpcs:enable PSR2.Classes.PropertyDeclaration.Multiple, PSR2.Classes.PropertyDeclaration.ScopeMissing, Generic.WhiteSpace.ScopeIndent.IncorrectExact
 
 	/**
 	 * 応答データ。
@@ -170,7 +172,6 @@ abstract class LogicBase implements IValidationReceiver
 	}
 
 	#region function
-
 
 	/**
 	 * 要求データの取得。
