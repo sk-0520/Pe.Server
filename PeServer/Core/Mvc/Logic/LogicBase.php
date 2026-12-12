@@ -48,7 +48,7 @@ use ReflectionClass;
  * コントローラから呼び出されるロジック基底処理。
  *
  * @phpstan-import-type SameSiteAlias from CookieOptions
- * @template TRequestModel of object
+ * @template TModel of object
  */
 abstract class LogicBase implements IValidationReceiver
 {
@@ -112,19 +112,19 @@ abstract class LogicBase implements IValidationReceiver
 	protected Validator $validator;
 
 	/**
-	 * @var class-string<TRequestModel>|null
+	 * @var class-string<TModel>|null
 	 */
-	protected ?string $requestModelClassName = null;
+	protected ?string $modelClassName = null;
 
 	/** @var LogicCallMode[] */
 	protected array $validateCallModes = [];
 
-	/** @var RequestParsedResult<TRequestModel>|null */
+	/** @var RequestParsedResult<TModel>|null */
 	private ?RequestParsedResult $requestParsedResult = null;
 
 	//phpcs:disable PSR2.Classes.PropertyDeclaration.Multiple, PSR2.Classes.PropertyDeclaration.ScopeMissing, Generic.WhiteSpace.ScopeIndent.IncorrectExact -- プロパティフックの誤検出
-	/** @var TRequestModel */
-	protected object $requestModel {
+	/** @var TModel */
+	protected object $model {
 		get {
 			if ($this->requestParsedResult === null) {
 				throw new InvalidOperationException('Request model has not been parsed.');
@@ -559,12 +559,12 @@ abstract class LogicBase implements IValidationReceiver
 	{
 		try {
 			if (!Arr::isNullOrEmpty($this->validateCallModes)) {
-				if ($this->requestModelClassName === null) {
-					throw new InvalidOperationException("requestModelClassName");
+				if ($this->modelClassName === null) {
+					throw new InvalidOperationException("modelClassName");
 				}
 
 				$requestParser = new RequestParser($this->request);
-				$this->requestParsedResult = $requestParser->parse($this->requestModelClassName);
+				$this->requestParsedResult = $requestParser->parse($this->modelClassName);
 			}
 
 			$this->startup($callMode);

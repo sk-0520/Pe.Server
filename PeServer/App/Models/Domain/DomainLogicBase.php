@@ -23,8 +23,8 @@ use PeServer\Core\Serialization\SerializerBase;
 use PeServer\Core\Text;
 
 /**
- * @template TRequestModel of object
- * @extends LogicBase<TRequestModel>
+ * @template TModel of object
+ * @extends LogicBase<TModel>
  */
 abstract class DomainLogicBase extends LogicBase
 {
