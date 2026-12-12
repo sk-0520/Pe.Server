@@ -15,6 +15,7 @@ use PeServer\Core\Mvc\RequestModel\RequestParser;
 use PeServer\Core\Mvc\RequestModel\Validation\Max;
 use PeServer\Core\Mvc\RequestModel\Validation\Min;
 use PeServer\Core\Mvc\RequestModel\Validation\NotWhiteSpace;
+use PeServer\Core\Mvc\RequestModel\Validation\AllowedValues;
 use PeServer\Core\Mvc\RequestModel\Validation\Required;
 use PeServer\Core\Serialization\Converter\TypeConverterBase;
 use PeServer\Core\Store\SpecialStore;
@@ -109,6 +110,47 @@ class RequestParserTest extends TestClass
 	{
 		$result = $this->jsonParser(['value' => ''])->parse(LocalEmptyValidationModel::class);
 		$this->assertCount(2, $result->items['value']);
+	}
+
+	#[TestWith(['encode', true])]
+	#[TestWith(['decode', true])]
+	#[TestWith(['Encode', false])]
+	#[TestWith(['not-encode', false])]
+	#[TestWith([' encode ', false])]
+	#[TestWith(['', false])]
+	#[TestWith([null, false])]
+	public function test_allowed_values_with_required(?string $value, bool $valid): void
+	{
+		$result = $this->jsonParser(['tool_kind' => $value])->parse(LocalAllowedValuesModel::class);
+
+		$this->assertSame($valid, $result->isValid());
+		if (!$valid) {
+			$this->assertCount(1, $result->items['tool_kind']);
+			if ($value !== null && $value !== '') {
+				$this->assertSame('入力可能な値を選択してください', $result->items['tool_kind'][0]->message);
+			}
+		}
+	}
+
+	public function test_allowed_values_with_required_rejects_missing_value(): void
+	{
+		$result = $this->jsonParser([])->parse(LocalAllowedValuesModel::class);
+
+		$this->assertFalse($result->isValid());
+		$this->assertCount(1, $result->items['tool_kind']);
+	}
+
+	#[TestWith(['EnCoDe', true])]
+	#[TestWith(['not-encode', false])]
+	#[TestWith([null, true])]
+	public function test_allowed_values_attribute_ignore_case(?string $value, bool $valid): void
+	{
+		$result = $this->jsonParser(['kind' => $value])->parse(LocalAllowedValuesIgnoreCaseModel::class);
+
+		$this->assertSame($valid, $result->isValid());
+		if (!$valid) {
+			$this->assertSame('入力可能な値を選択してください', $result->items['kind'][0]->message);
+		}
 	}
 
 	public function test_custom_converter_and_converter_failure(): void
@@ -268,6 +310,20 @@ class LocalEmptyValidationModel
 	#[Required]
 	#[NotWhiteSpace]
 	public string $value;
+}
+
+class LocalAllowedValuesModel
+{
+	#[ModelMapping(name: 'tool_kind')]
+	#[Required]
+	#[AllowedValues(['encode', 'decode'])]
+	public ?string $kind = null;
+}
+
+class LocalAllowedValuesIgnoreCaseModel
+{
+	#[AllowedValues(['encode', 'decode'], ignoreCase: true)]
+	public ?string $kind = null;
 }
 
 class LocalConverterModel

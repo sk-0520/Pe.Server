@@ -29,6 +29,9 @@
 			}
 		}
 	},
+	"request.model.validation.allowed_values": {
+		"*": "入力可能な値を選択してください"
+	},
 	"message": {
 		"flash": {
 			"updated_user": {
