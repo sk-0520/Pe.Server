@@ -8,6 +8,8 @@ use Exception;
 use PeServer\App\Models\Domain\Page\PageLogicBase;
 use PeServer\Core\Mvc\Logic\LogicCallMode;
 use PeServer\Core\Mvc\Logic\LogicParameter;
+use PeServer\Core\Mvc\Template\TemplateParameter;
+use PeServer\Core\Throws\InvalidOperationException;
 
 /**
  * @extends PageLogicBase<ToolBase64Model>
@@ -23,6 +25,22 @@ class ToolBase64Logic extends PageLogicBase
 
 	protected ?string $modelClassName = ToolBase64Model::class;
 	protected array $validateCallModes = [LogicCallMode::Submit];
+
+	/** @return TemplateParameter<ToolBase64Model> */
+	public function getViewData(): TemplateParameter
+	{
+		$parameter = parent::getViewData();
+		if (!$parameter->model instanceof ToolBase64Model) {
+			throw new InvalidOperationException();
+		}
+
+		return new TemplateParameter(
+			$parameter->httpStatus,
+			$parameter->values,
+			$parameter->errors,
+			$parameter->model,
+		);
+	}
 
 	protected function executeImpl(LogicCallMode $callMode): void
 	{

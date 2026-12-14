@@ -26,7 +26,7 @@ class NodeTemplate extends TemplateBase
 	/**
 	 * 描画。
 	 * @param string $templateName 描画する `ComponentBase` のクラス名。
-	 * @param TemplateParameter $parameter
+	 * @param TemplateParameter<object|null> $parameter
 	 */
 	#[Override]
 	public function build(string $templateName, TemplateParameter $parameter): string

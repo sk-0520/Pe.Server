@@ -8,9 +8,6 @@ use PeServer\Core\Http\ContentType;
 use PeServer\Core\Http\HttpResponse;
 use PeServer\Core\Mime;
 use PeServer\Core\Mvc\Result\ViewActionResult;
-use PeServer\Core\Mvc\Template\ITemplateFactory;
-use PeServer\Core\Mvc\Template\TemplateParameter;
-use PeServer\Core\Web\IUrlHelper;
 
 readonly final class AppViewActionResult extends ViewActionResult
 {

@@ -52,11 +52,11 @@ abstract class ToolPageBase extends RootHtmlComponentBase
 	 * @phpstan-param non-empty-string $kindKey
 	 * @phpstan-param array<non-empty-string, string> $choices
 	 */
-	protected function form(string $action, string $inputKey, string $kindKey, array $choices): INode
+	protected function form(string $action, string $inputKey, string $kindKey, array $choices, ?string $inputValue = null, ?string $kindValue = null): INode
 	{
 		$b = $this->context->builder;
 		$choiceNodes = [];
-		$selected = $this->props->parameter->values[$kindKey] ?? null;
+		$selected = $kindValue ?? $this->props->parameter->values[$kindKey] ?? null;
 		foreach ($choices as $value => $label) {
 			$choiceNodes[] = $b->li(
 				new HTMLLiAttributes(),
@@ -82,7 +82,8 @@ abstract class ToolPageBase extends RootHtmlComponentBase
 						$inputKey,
 						InputHelperType::Textarea,
 						'edit',
-						true
+						true,
+						value: $inputValue,
 					), $this->context)),
 					$b->dt(new HtmlGlobalAttributes(), new TextNode('type')),
 					$b->dd(new HtmlGlobalAttributes(), new Fragment([
@@ -104,13 +105,14 @@ abstract class ToolPageBase extends RootHtmlComponentBase
 		);
 	}
 
-	protected function result(string $key): ?INode
+	protected function result(string $key, ?bool $hasResult = null, ?string $value = null): ?INode
 	{
-		if (empty($this->props->parameter->values['has_result'])) {
+		$hasResult ??= !empty($this->props->parameter->values['has_result']);
+		if (!$hasResult) {
 			return null;
 		}
 
-		$value = strval($this->props->parameter->values[$key]);
+		$value ??= strval($this->props->parameter->values[$key]);
 		return $this->context->builder->pre(
 			new HtmlGlobalAttributes(
 				data: new DataAttributes(['clipboard' => 'block']),

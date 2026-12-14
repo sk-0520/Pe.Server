@@ -10,6 +10,8 @@ use PeServer\App\Models\Domain\Page\PageLogicBase;
 use PeServer\App\Models\Domain\Page\Tool\ToolJsonModel;
 use PeServer\Core\Mvc\Logic\LogicCallMode;
 use PeServer\Core\Mvc\Logic\LogicParameter;
+use PeServer\Core\Mvc\Template\TemplateParameter;
+use PeServer\Core\Throws\InvalidOperationException;
 
 /**
  * @extends PageLogicBase<ToolJsonModel>
@@ -25,6 +27,22 @@ class ToolJsonLogic extends PageLogicBase
 
 	protected ?string $modelClassName = ToolJsonModel::class;
 	protected array $validateCallModes = [LogicCallMode::Submit];
+
+	/** @return TemplateParameter<ToolJsonModel> */
+	public function getViewData(): TemplateParameter
+	{
+		$parameter = parent::getViewData();
+		if (!$parameter->model instanceof ToolJsonModel) {
+			throw new InvalidOperationException();
+		}
+
+		return new TemplateParameter(
+			$parameter->httpStatus,
+			$parameter->values,
+			$parameter->errors,
+			$parameter->model,
+		);
+	}
 
 	protected function executeImpl(LogicCallMode $callMode): void
 	{

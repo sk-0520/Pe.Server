@@ -21,6 +21,7 @@ abstract class TemplateBase implements ITemplate
 
 	#region function
 
+	/** @param TemplateParameter<object|null> $parameter */
 	abstract public function build(string $templateName, TemplateParameter $parameter): string;
 
 	#endregion

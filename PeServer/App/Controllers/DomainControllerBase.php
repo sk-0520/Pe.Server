@@ -38,6 +38,10 @@ abstract class DomainControllerBase extends ControllerBase
 
 	#region ControllerBase
 
+	/**
+	 * @template TModel of object|null
+	 * @param TemplateParameter<TModel> $templateParameter
+	 */
 	protected function createViewActionResult(
 		string $templateBaseName,
 		string $actionName,

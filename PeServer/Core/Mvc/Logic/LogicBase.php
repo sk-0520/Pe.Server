@@ -454,7 +454,9 @@ abstract class LogicBase implements IValidationReceiver
 
 	protected function applyModel(): void
 	{
-		$this->responseWorker->setValues($this->setValue(...));
+		$this->responseWorker->setValues(function (string $key, mixed $value): void {
+			$this->values[$key] = $value;
+		});
 	}
 
 	/**
@@ -583,8 +585,6 @@ abstract class LogicBase implements IValidationReceiver
 
 				$requestParser = new RequestParser($this->request);
 				$this->requestParsedResult = $requestParser->parse($this->modelClassName);
-
-				$this->applyModel();
 			}
 
 			$this->startup($callMode);
@@ -615,10 +615,6 @@ abstract class LogicBase implements IValidationReceiver
 			return true;
 		} finally {
 			$this->cleanup($callMode);
-
-			if ($this->requestParsedResult !== null) {
-				$this->applyModel();
-			}
 		}
 	}
 
@@ -635,14 +631,24 @@ abstract class LogicBase implements IValidationReceiver
 	/**
 	 * View表示用データの取得。
 	 *
-	 * @return TemplateParameter
+	 * @return TemplateParameter<TModel|null>
 	 */
 	public function getViewData(): TemplateParameter
 	{
+		if ($this->requestParsedResult !== null) {
+			$this->applyModel();
+		}
+
+		$model = null;
+		if ($this->requestParsedResult !== null) {
+			$model = $this->requestParsedResult->model;
+		}
+
 		return new TemplateParameter(
 			$this->httpResponseStatus,
 			$this->values,
-			$this->errors
+			$this->errors,
+			$model,
 		);
 	}
 

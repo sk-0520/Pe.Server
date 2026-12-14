@@ -9,6 +9,9 @@ use PeServer\Core\Http\HttpStatus;
 /**
  * View側のテンプレート生成用パラメータ。
  */
+/**
+ * @template-covariant TModel of object|null
+ */
 class TemplateParameter
 {
 	/**
@@ -21,7 +24,9 @@ class TemplateParameter
 	public function __construct(
 		public HttpStatus $httpStatus,
 		public array $values,
-		public array $errors
+		public array $errors,
+		/** @var TModel */
+		public readonly object|null $model = null,
 	) {
 		//NOP
 	}

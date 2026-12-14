@@ -37,7 +37,7 @@ class ResponseWorker
 	public function setValue(string $propertyName, callable $callbackSetValue): void
 	{
 		$property = $this->reflectionClass->getProperty($propertyName);
-		if (!ModelUtility::isProperty($property)) {
+		if (!ModelUtility::isProperty($property) || !$property->isInitialized($this->model)) {
 			return;
 		}
 
@@ -61,7 +61,7 @@ class ResponseWorker
 		$properties = $this->reflectionClass->getProperties();
 
 		foreach ($properties as $property) {
-			if (!ModelUtility::isProperty($property)) {
+			if (!ModelUtility::isProperty($property) || !$property->isInitialized($this->model)) {
 				continue;
 			}
 
@@ -80,7 +80,11 @@ class ResponseWorker
 			$mapping = ModelUtility::getModelMapping($property);
 			$name = ModelUtility::getPropertyName($property, $mapping);
 
-			if (Arr::in($setPropertyNames, $name) || !ModelUtility::isProperty($property)) {
+			if (
+				Arr::in($setPropertyNames, $name)
+				|| !ModelUtility::isProperty($property)
+				|| !$property->isInitialized($this->model)
+			) {
 				continue;
 			}
 

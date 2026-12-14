@@ -59,6 +59,7 @@ class LogicBaseTest extends TestClass
 		$this->assertContains('execute', $logic->events);
 		$this->assertSame('value', $logic->model()->name);
 		$this->assertSame('value', $logic->startupName);
+		$this->assertSame($logic->model(), $logic->getViewData()->model);
 	}
 
 	public function test_initialize_maps_model_without_forwarding_validation_errors(): void
@@ -109,7 +110,16 @@ class LogicBaseTest extends TestClass
 		$this->assertSame(['startup', 'validate', 'execute', 'cleanup'], $logic->events);
 		$this->assertSame('request value', $logic->startupName);
 		$this->assertSame('request value', $logic->model()->name);
-		$this->assertSame(['name' => 'view value'], $logic->getViewData()->values);
+		$this->assertSame(['name' => 'request value'], $logic->getViewData()->values);
+	}
+
+	public function test_registered_keys_do_not_restrict_model_view_values(): void
+	{
+		$logic = new LocalPlainLogic($this->createParameter(['count' => '42']), LocalCountModel::class, [LogicCallMode::Submit]);
+		$logic->registerViewCount = true;
+
+		$this->assertTrue($logic->run(LogicCallMode::Submit));
+		$this->assertSame(['count' => 42], $logic->getViewData()->values);
 	}
 
 	public function test_configured_validation_stops_before_validation_and_execution(): void
