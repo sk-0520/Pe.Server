@@ -16,6 +16,9 @@ use PeServer\App\Models\Domain\AccountValidator;
 use PeServer\App\Models\Domain\Page\PageLogicBase;
 use PeServer\App\Models\Dao\Entities\UserAuthenticationsEntityDao;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class AccountUserPasswordLogic extends PageLogicBase
 {
 	public function __construct(LogicParameter $parameter)

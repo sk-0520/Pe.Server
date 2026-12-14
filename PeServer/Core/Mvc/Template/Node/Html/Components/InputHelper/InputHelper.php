@@ -31,7 +31,7 @@ class InputHelper extends HtmlComponentBase
 	protected function getNode(): INode
 	{
 		$key = $this->props->key;
-		$value = Text::toString($this->props->parameter->values[$key] ?? Text::EMPTY);
+		$value = $this->props->value ?? Text::toString($this->props->parameter->values[$key] ?? Text::EMPTY);
 		$className = $this->props->className;
 		if (!empty($this->props->parameter->errors[$key])) {
 			$className = Text::isNullOrWhiteSpace($className) ? 'error' : $className . ' error';

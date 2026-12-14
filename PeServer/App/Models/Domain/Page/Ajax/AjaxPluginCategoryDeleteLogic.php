@@ -18,6 +18,9 @@ use PeServer\Core\Text;
 use PeServer\Core\Throws\HttpStatusException;
 use PeServer\Core\TypeUtility;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class AjaxPluginCategoryDeleteLogic extends PageLogicBase
 {
 	public function __construct(LogicParameter $parameter, private AppDatabaseCache $dbCache)

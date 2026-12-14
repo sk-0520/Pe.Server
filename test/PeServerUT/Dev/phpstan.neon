@@ -1,0 +1,10 @@
+includes:
+  - ../../../dev/phpstan.neon
+
+parameters:
+  excludePaths!:
+    analyse: []
+    analyseAndScan: []
+  reportUnmatchedIgnoredErrors: false
+  scanDirectories:
+    - ../../../PeServer

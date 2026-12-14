@@ -20,6 +20,9 @@ use PeServer\Core\Mvc\Logic\LogicParameter;
 use PeServer\Core\Serialization\JsonSerializer;
 use PeServer\Core\Text;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class ManagementConfigurationEditLogic extends PageLogicBase
 {
 	private string $settingPath = '';

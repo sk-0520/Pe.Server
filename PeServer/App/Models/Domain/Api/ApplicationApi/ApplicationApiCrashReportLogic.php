@@ -27,6 +27,9 @@ use PeServer\Core\Text;
 use PeServer\Core\Throws\NotImplementedException;
 use Throwable;
 
+/**
+ * @extends ApiLogicBase<object>
+ */
 class ApplicationApiCrashReportLogic extends ApiLogicBase
 {
 	#region variable

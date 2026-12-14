@@ -14,6 +14,9 @@ use PeServer\Core\Mvc\Logic\LogicCallMode;
 use PeServer\Core\Mvc\Logic\LogicParameter;
 use PeServer\Core\Uuid;
 
+/**
+ * @extends ApiLogicBase<object>
+ */
 class PluginApiExistsLogic extends ApiLogicBase
 {
 	public function __construct(LogicParameter $parameter, private AppDatabaseCache $dbCache)

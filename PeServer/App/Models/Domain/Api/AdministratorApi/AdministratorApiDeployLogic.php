@@ -32,6 +32,9 @@ use PeServer\Core\Throws\InvalidOperationException;
 use PeServer\Core\Throws\NotImplementedException;
 use PeServer\Core\Utc;
 
+/**
+ * @extends ApiLogicBase<object>
+ */
 class AdministratorApiDeployLogic extends ApiLogicBase
 {
 	#region define

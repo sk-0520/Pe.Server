@@ -15,6 +15,9 @@ use PeServer\App\Models\SessionKey;
 use PeServer\App\Models\Domain\UserLevel;
 use PeServer\App\Models\Domain\Page\PageLogicBase;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class AjaxMarkdownLogic extends PageLogicBase
 {
 	public function __construct(LogicParameter $parameter)

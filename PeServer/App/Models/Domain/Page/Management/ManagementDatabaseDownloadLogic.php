@@ -35,6 +35,9 @@ use PeServer\Core\Throws\HttpStatusException;
 use PeServer\Core\Throws\InvalidOperationException;
 use ZipArchive;
 
+/**
+ * @extends ManagementDatabaseBase<object>
+ */
 class ManagementDatabaseDownloadLogic extends ManagementDatabaseBase
 {
 	public function __construct(LogicParameter $parameter, AppConfiguration $appConfig, private AppTemporary $appTemporary)

@@ -15,6 +15,7 @@
 
 ## 未解決・確認時の注意
 
+* 2026-12-13: PHP 8.5 対応時、継承プロパティに `#[Override]` を追加する。プロパティへの適用は [PHP 8.5 以降](https://www.php.net/manual/en/class.override.php)で可能。
 * 2026-12-01: Dev Container の Xdebug は、コンテナー再ビルド後の Apache 経由を含め、VS Code UI でのブレークポイント停止まで確認済み。設定と利用手順は [README](../README.md#dev-container-での-xdebug) を参照。
 * 初回ログイン時に一度発生した匿名セッションの前提条件エラーは原因未確定。URL整理で解消したとは扱わない。
 * Streaming の実ブラウザ動作は未確認。画面・API の統合テストも、統合基盤がミドルウェアを省略するため、認証・CSRF の実効性確認とは区別する。

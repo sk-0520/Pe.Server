@@ -14,7 +14,8 @@ interface ITemplate
 	 * View描画処理。
 	 *
 	 * @param string $templateName テンプレート名。
-	 * @param TemplateParameter $parameter パラメータ。
+	 * @template TModel of object|null
+	 * @param TemplateParameter<TModel> $parameter パラメータ。
 	 * @return string
 	 */
 	public function build(string $templateName, TemplateParameter $parameter): string;

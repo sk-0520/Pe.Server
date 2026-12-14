@@ -52,7 +52,11 @@ abstract class ControllerBase
 	protected readonly IUrlHelper $urlHelper;
 	protected readonly WebSecurity $webSecurity;
 
-	/** コントローラ内で今輝いてるロジック。よくないんよなぁ。 */
+	/**
+	 * コントローラ内で今輝いてるロジック。よくないんよなぁ。
+	 *
+	 * @var LogicBase<object>|null
+	 */
 	protected ?LogicBase $logic = null;
 
 	#endregion
@@ -160,7 +164,8 @@ abstract class ControllerBase
 	 *
 	 * @param non-empty-string $templateBaseName
 	 * @param non-empty-string $actionName
-	 * @param TemplateParameter $templateParameter
+	 * @template TModel of object|null
+	 * @param TemplateParameter<TModel> $templateParameter
 	 * @param array<non-empty-string,string[]> $headers
 	 * @param ITemplateFactory $templateFactory
 	 * @param IUrlHelper $urlHelper
@@ -184,7 +189,8 @@ abstract class ControllerBase
 	 *
 	 * @param non-empty-string $controllerName コントローラ完全名。
 	 * @param non-empty-string $action アクション名。
-	 * @param TemplateParameter $parameter View連携データ。
+	 * @template TModel of object|null
+	 * @param TemplateParameter<TModel> $parameter View連携データ。
 	 * @return ViewActionResult
 	 */
 	protected function viewWithController(string $controllerName, string $action, TemplateParameter $parameter): ViewActionResult
@@ -209,8 +215,9 @@ abstract class ControllerBase
 	 *
 	 * `viewWithController` を調整すれば基本的にこれだけ使っておけばよい。
 	 *
+	 * @template TModel of object|null
 	 * @param non-empty-string $action アクション名。
-	 * @param TemplateParameter $parameter View連携データ。
+	 * @param TemplateParameter<TModel> $parameter View連携データ。
 	 * @return ViewActionResult
 	 */
 	protected function view(string $action, TemplateParameter $parameter): ViewActionResult

@@ -33,6 +33,10 @@ abstract class PageControllerBase extends DomainControllerBase
 		return $this->stores->session->tryGet(SessionKey::ACCOUNT, $unused);
 	}
 
+	/**
+	 * @template TModel of object|null
+	 * @param TemplateParameter<TModel> $parameter
+	 */
 	protected function viewWithController(string $controllerName, string $action, TemplateParameter $parameter): ViewActionResult
 	{
 		$parameter->values[PageLogicBase::TEMP_MESSAGES] = $this->stores->temporary->pop(PageLogicBase::TEMP_MESSAGES);
