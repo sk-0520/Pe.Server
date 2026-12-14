@@ -26,6 +26,7 @@ class HttpClientInformation
 		readonly protected HttpClientRequest $request,
 		readonly public array $rawItems
 	) {
+		//NOP
 	}
 
 	#region

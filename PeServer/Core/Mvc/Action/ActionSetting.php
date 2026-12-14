@@ -25,6 +25,7 @@ readonly class ActionSetting
 		public array $actionMiddleware,
 		public array $shutdownMiddleware
 	) {
+		//NOP
 	}
 
 	#region function

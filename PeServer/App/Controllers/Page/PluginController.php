@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace PeServer\App\Controllers\Page;
 
-use PeServer\Core\Http\HttpRequest;
 use PeServer\Core\Mvc\Result\IActionResult;
 use PeServer\Core\Mvc\Logic\LogicCallMode;
 use PeServer\Core\Mvc\Controller\ControllerArgument;

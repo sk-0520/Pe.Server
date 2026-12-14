@@ -23,6 +23,7 @@ class EmailMessage
 		private ?string $text = null,
 		private ?string $html = null
 	) {
+		//NOP
 	}
 
 	#region function

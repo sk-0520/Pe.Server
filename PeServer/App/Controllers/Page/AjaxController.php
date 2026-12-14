@@ -14,7 +14,6 @@ use PeServer\App\Models\Domain\Page\Ajax\AjaxPluginCategoryCreateLogic;
 use PeServer\App\Models\Domain\Page\Ajax\AjaxPluginCategoryDeleteLogic;
 use PeServer\App\Models\Domain\Page\Ajax\AjaxPluginCategoryUpdateLogic;
 use PeServer\Core\Binary;
-use PeServer\Core\Http\HttpRequest;
 use PeServer\Core\Mime;
 use PeServer\Core\Mvc\Content\CallbackChunkedContent;
 use PeServer\Core\Mvc\Content\CallbackEventStreamContent;

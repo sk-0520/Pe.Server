@@ -4,15 +4,9 @@ declare(strict_types=1);
 
 namespace PeServer\Core\Cli;
 
-use ArrayAccess;
-use Countable;
-use PeServer\Core\Collections\Arr;
 use PeServer\Core\Text;
 use PeServer\Core\Throws\ArgumentException;
 use PeServer\Core\Throws\CommandLineException;
-use PeServer\Core\Throws\InvalidException;
-use PeServer\Core\Throws\KeyNotFoundException;
-use PeServer\Core\Throws\NotSupportedException;
 
 /**
  * getopt だと知らないオプションで止まるので適当コマンドライン処理。

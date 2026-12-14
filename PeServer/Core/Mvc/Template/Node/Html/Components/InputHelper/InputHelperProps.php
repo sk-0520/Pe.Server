@@ -10,6 +10,7 @@ use PeServer\Core\Mvc\Template\TemplateParameter;
 
 readonly class InputHelperProps extends Props
 {
+	/** @param TemplateParameter<object|null> $parameter */
 	public function __construct(
 		public TemplateParameter $parameter,
 		/** @var non-empty-string */
@@ -21,6 +22,7 @@ readonly class InputHelperProps extends Props
 		public bool $autoError = true,
 		public string|null $id = null,
 		public bool $readOnly = false,
+		public string|null $value = null,
 	) {
 		//NOP
 	}

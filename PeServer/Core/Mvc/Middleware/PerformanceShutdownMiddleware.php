@@ -7,7 +7,6 @@ namespace PeServer\Core\Mvc\Middleware;
 use PeServer\Core\Log\ILogger;
 use PeServer\Core\Mvc\Middleware\IShutdownMiddleware;
 use PeServer\Core\Mvc\Middleware\MiddlewareArgument;
-use PeServer\Core\Time;
 
 /**
  * 要求から応答までの全体に対する測定処理。
@@ -17,6 +16,7 @@ final class PerformanceShutdownMiddleware implements IShutdownMiddleware
 	public function __construct(
 		private ILogger $logger
 	) {
+		//NOP
 	}
 
 	#region IShutdownMiddleware

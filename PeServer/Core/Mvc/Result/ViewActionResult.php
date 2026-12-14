@@ -22,24 +22,28 @@ use PeServer\Core\Web\WebSecurity;
  */
 readonly class ViewActionResult implements IActionResult
 {
+	/** @var TemplateParameter<object|null> */
+	protected TemplateParameter $templateParameter;
+
 	/**
 	 * 生成。
 	 *
 	 * @param non-empty-string $templateBaseName
 	 * @param non-empty-string $actionName
-	 * @param TemplateParameter $templateParameter
+	 * @param TemplateParameter<object|null> $templateParameter
 	 * @param array<non-empty-string,string[]> $headers
 	 */
 	public function __construct(
 		protected string $templateBaseName,
 		protected string $actionName,
-		protected TemplateParameter $templateParameter,
+		TemplateParameter $templateParameter,
 		protected array $headers,
 		protected ProgramContext $programContext,
 		protected ITemplateFactory $templateFactory,
 		protected IUrlHelper $urlHelper,
 		protected WebSecurity $webSecurity
 	) {
+		$this->templateParameter = $templateParameter;
 	}
 
 	#region IActionResult

@@ -6,7 +6,6 @@ namespace PeServer\Core\Mvc\Template\Node\Attribute;
 
 use BackedEnum;
 use Iterator;
-use PeServer\Core\Text;
 use UnitEnum;
 use InvalidArgumentException;
 use PeServer\Core\Collections\Arr;

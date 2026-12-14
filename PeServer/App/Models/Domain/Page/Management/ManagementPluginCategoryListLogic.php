@@ -12,6 +12,9 @@ use PeServer\App\Models\AppConfiguration;
 use PeServer\App\Models\Domain\Page\PageLogicBase;
 use PeServer\App\Models\Dao\Entities\PluginCategoriesEntityDao;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class ManagementPluginCategoryListLogic extends PageLogicBase
 {
 	public function __construct(LogicParameter $parameter)

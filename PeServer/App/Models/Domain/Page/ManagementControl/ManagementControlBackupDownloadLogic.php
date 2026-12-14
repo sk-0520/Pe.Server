@@ -20,6 +20,9 @@ use PeServer\Core\Text;
 use PeServer\Core\Throws\HttpStatusException;
 use PeServer\Core\Mvc\Content\FileCleanupStream;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class ManagementControlBackupDownloadLogic extends PageLogicBase
 {
 	public function __construct(LogicParameter $parameter, private AppArchiver $appArchiver)

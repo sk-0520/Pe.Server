@@ -15,6 +15,9 @@ use PeServer\App\Models\Domain\Page\PageLogicBase;
 use PeServer\Core\Collections\Arr;
 use PeServer\Core\Collections\Collection;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class ManagementLogListLogic extends PageLogicBase
 {
 	public function __construct(LogicParameter $parameter, private AppConfiguration $config)

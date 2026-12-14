@@ -11,6 +11,7 @@ class UrlHelper implements IUrlHelper
 	public function __construct(
 		private string $basePath
 	) {
+		//NOP
 	}
 
 	#region function

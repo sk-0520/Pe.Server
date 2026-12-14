@@ -54,5 +54,6 @@ readonly class Mapping
 		public string $arrayValueClassName = Text::EMPTY,
 		public string $converter = Text::EMPTY,
 	) {
+		//NOP
 	}
 }

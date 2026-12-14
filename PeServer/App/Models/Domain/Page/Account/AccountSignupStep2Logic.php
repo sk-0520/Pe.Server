@@ -32,6 +32,9 @@ use PeServer\Core\Mvc\Logic\LogicCallMode;
 use PeServer\Core\Mvc\Logic\LogicParameter;
 use PeServer\Core\Text;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class AccountSignupStep2Logic extends PageLogicBase
 {
 	use SessionAnonymousTrait;

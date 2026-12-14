@@ -10,17 +10,12 @@ use PeServer\Core\Http\HttpResponse;
 use PeServer\Core\Http\ICallbackContent;
 use PeServer\Core\IO\Stream;
 use PeServer\Core\Mime;
-use PeServer\Core\Mvc\Content\DataContent;
 use PeServer\Core\Mvc\Content\DataContentBase;
-use PeServer\Core\Mvc\Content\DownloadDataContent;
 use PeServer\Core\Mvc\Content\IDownloadContent;
 use PeServer\Core\Mvc\Content\StaticDataContent;
 use PeServer\Core\Mvc\Result\IActionResult;
-use PeServer\Core\Serialization\Json;
 use PeServer\Core\Serialization\JsonSerializer;
-use PeServer\Core\Serialization\SerializerBase;
 use PeServer\Core\Text;
-use PeServer\Core\Throws\ArgumentException;
 
 /**
  * 結果操作: データ。

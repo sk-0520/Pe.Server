@@ -1,2 +1,0 @@
-#!/bin/bash -ue
-docker run --rm -it dev-www php "$@"

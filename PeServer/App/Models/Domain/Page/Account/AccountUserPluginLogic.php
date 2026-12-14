@@ -28,6 +28,9 @@ use PeServer\Core\Throws\HttpStatusException;
 use PeServer\Core\TypeUtility;
 use PeServer\Core\Uuid;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class AccountUserPluginLogic extends PageLogicBase
 {
 	/**

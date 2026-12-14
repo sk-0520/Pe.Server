@@ -5,14 +5,11 @@ declare(strict_types=1);
 namespace PeServer\Core\Collections;
 
 use Countable;
-use TypeError;
 use PeServer\Core\Collections\OrderBy;
 use PeServer\Core\Cryptography;
 use PeServer\Core\Errors\ErrorHandler;
 use PeServer\Core\Throws\ArgumentException;
-use PeServer\Core\Throws\InvalidOperationException;
 use PeServer\Core\Throws\KeyNotFoundException;
-use PeServer\Core\TypeUtility;
 
 /**
  * 配列共通処理。
@@ -246,8 +243,9 @@ class Arr
 	 */
 	public static function isList(array $array): bool
 	{
+		// array_is_list 判定は PHP 8.5 移行に破棄する予定
 		$function = 'array_is_list'; // ignore intelephense(1010)
-		if (function_exists($function)) {
+		if (function_exists($function)) { //@phpstan-ignore impure.functionCall
 			return $function($array);
 		}
 

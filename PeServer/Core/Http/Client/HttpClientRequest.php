@@ -26,5 +26,6 @@ readonly class HttpClientRequest
 		public ?HttpHeader $header,
 		public ?HttpClientContentBase $content
 	) {
+		//NOP
 	}
 }

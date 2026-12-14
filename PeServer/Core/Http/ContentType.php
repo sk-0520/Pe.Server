@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace PeServer\Core\Http;
 
-use PeServer\Core\Binary;
 use PeServer\Core\Collections\Arr;
 use PeServer\Core\Encoding;
 use PeServer\Core\Text;
@@ -22,6 +21,7 @@ readonly final class ContentType
 		public ?Encoding $encoding,
 		public ?string $boundary
 	) {
+		//NOP
 	}
 
 	public static function create(string $mime, ?Encoding $encoding = null): self

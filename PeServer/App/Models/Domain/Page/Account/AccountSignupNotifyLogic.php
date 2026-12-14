@@ -17,6 +17,9 @@ use PeServer\Core\Mvc\Logic\LogicParameter;
 use PeServer\Core\Text;
 use PeServer\Core\Throws\HttpStatusException;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class AccountSignupNotifyLogic extends PageLogicBase
 {
 	use SessionAnonymousTrait;

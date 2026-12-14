@@ -15,5 +15,6 @@ readonly class RouteRequest
 		public HttpMethod $method,
 		public RequestPath $path
 	) {
+		//NOP
 	}
 }

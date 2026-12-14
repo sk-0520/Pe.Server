@@ -22,5 +22,6 @@ readonly class RedirectSetting
 		public Url $url,
 		public HttpStatus $status
 	) {
+		//NOP
 	}
 }

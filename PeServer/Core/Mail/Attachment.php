@@ -6,7 +6,6 @@ namespace PeServer\Core\Mail;
 
 use PeServer\Core\Binary;
 use PeServer\Core\Mime;
-use PeServer\Core\Text;
 
 /**
  * メール添付データ。
@@ -27,5 +26,6 @@ readonly class Attachment
 		public Binary $data,
 		public string $mime = ''
 	) {
+		//NOP
 	}
 }

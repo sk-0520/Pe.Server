@@ -10,7 +10,6 @@ use PeServer\Core\IDisposable;
 use PeServer\Core\Text;
 use PeServer\Core\Throws\ArgumentException;
 use PeServer\Core\Throws\InvalidOperationException;
-use PeServer\Core\Throws\NotImplementedException;
 use PeServer\Core\Throws\NotSupportedException;
 use PeServer\Core\TypeUtility;
 

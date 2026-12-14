@@ -5,14 +5,12 @@ declare(strict_types=1);
 namespace PeServer\Core\Html;
 
 use DOMElement;
-use Exception;
 use PeServer\Core\Collections\Arr;
 use PeServer\Core\Html\HtmlDocument;
 use PeServer\Core\Html\HtmlElementBase;
 use PeServer\Core\Html\HtmlXPath;
 use PeServer\Core\Text;
 use PeServer\Core\Throws\HtmlAttributeException;
-use PeServer\Core\Throws\HtmlDocumentException;
 use PeServer\Core\Throws\Throws;
 use PeServer\Core\TypeUtility;
 use Throwable;

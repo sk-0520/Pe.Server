@@ -19,5 +19,6 @@ class UserCacheItem
 		public string $secret,
 		public ?DateTime $apiCreatedTimestamp
 	) {
+		//NOP
 	}
 }

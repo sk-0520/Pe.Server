@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace PeServer\App\Cli;
 
-use Exception;
 use PeServer\App\Models\AppConfiguration;
 use PeServer\App\Models\AppMailer;
 use PeServer\Core\Cli\CliApplicationBase;
 use PeServer\Core\Database\DatabaseContext;
 use PeServer\Core\Database\IDatabaseConnection;
 use PeServer\Core\DI\Inject;
-use PeServer\Core\Log\ILogger;
 use PeServer\Core\Log\ILoggerFactory;
 use PeServer\Core\Log\StaticRamLogger;
 use PeServer\Core\Mail\EmailAddress;

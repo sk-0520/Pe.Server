@@ -1,0 +1,32 @@
+services:
+  www:
+    build: ./images/www
+    container_name: www-container
+    restart: always
+    ports:
+      - 80:80
+      - 443:443
+    volumes:
+      # アプリ
+      - type: bind
+        source: ../
+        target: /app
+        consistency: cached
+      # 設定ディレクトリ
+      - type: bind
+        source: ${APP_DATA_DIR:-./.app-data}
+        target: /app-data
+        consistency: delegated
+    depends_on:
+      - mail
+
+  mail:
+    image: axllent/mailpit:v1.34
+    container_name: mail-container
+    ports:
+      - 8025:8025
+      - 1025:1025
+    environment:
+      TZ: Asia/Tokyo
+      MP_SMTP_AUTH_ACCEPT_ANY: 1
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1

@@ -10,7 +10,6 @@ use PeServer\Core\Errors\ErrorHandler;
 use PeServer\Core\IDisposable;
 use PeServer\Core\IO\File;
 use PeServer\Core\IO\Path;
-use PeServer\Core\ResultData;
 use PeServer\Core\Throws\IOException;
 
 /**

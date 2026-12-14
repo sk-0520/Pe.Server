@@ -7,12 +7,7 @@ namespace PeServer\Core\DI;
 use ReflectionClass;
 use ReflectionFunction;
 use ReflectionFunctionAbstract;
-use ReflectionMethod;
-use ReflectionNamedType;
-use ReflectionParameter;
-use ReflectionProperty;
 use ReflectionType;
-use ReflectionUnionType;
 use TypeError;
 use PeServer\Core\Collections\Arr;
 use PeServer\Core\DI\DiItem;
@@ -20,14 +15,11 @@ use PeServer\Core\DI\Inject;
 use PeServer\Core\DI\IScopedDiContainer;
 use PeServer\Core\DI\ScopedDiContainer;
 use PeServer\Core\DisposerBase;
-use PeServer\Core\IDisposable;
 use PeServer\Core\ReflectionUtility;
 use PeServer\Core\Text;
 use PeServer\Core\Throws\DiContainerArgumentException;
 use PeServer\Core\Throws\DiContainerNotFoundException;
 use PeServer\Core\Throws\DiContainerUndefinedTypeException;
-use PeServer\Core\Throws\NotImplementedException;
-use PeServer\Core\TypeUtility;
 
 /**
  * DIコンテナ実装。
@@ -241,15 +233,15 @@ class DiContainer extends DisposerBase implements IDiContainer
 		$classReflection = new ReflectionClass($className);
 		$constructor = $classReflection->getConstructor();
 		if ($constructor === null) {
-			return new $className();
+			$instance = new $className();
+		} else {
+			$parameters = $this->generateParameterValues($constructor, $arguments, $level, $mappingKeyOnly, $callStack);
+			$instance = new $className(...$parameters);
 		}
 
-		$parameters = $this->generateParameterValues($constructor, $arguments, $level, $mappingKeyOnly, $callStack);
+		$this->setMembers($instance, $level, $mappingKeyOnly, $callStack);
 
-		$result = new $className(...$parameters);
-		$this->setMembers($result, $level, $mappingKeyOnly, $callStack);
-
-		return $result;
+		return $instance;
 	}
 
 	/**
@@ -272,8 +264,17 @@ class DiContainer extends DisposerBase implements IDiContainer
 		// 	$properties = array_merge($properties, $parentProperties); //いっつもわからんくなる。何が正しいのか
 		// }
 		$properties = ReflectionUtility::getAllProperties($reflectionClass);
+		$processedProperties = [];
 
 		foreach ($properties as $property) {
+			$propertyKey = $property->isPrivate()
+				? $property->getDeclaringClass()->getName() . '::' . $property->getName()
+				: $property->getName();
+			if (isset($processedProperties[$propertyKey])) {
+				continue;
+			}
+			$processedProperties[$propertyKey] = true;
+
 			// コンストラクタからプロパティになりあがっている場合はそっとしておく
 			if ($property->isPromoted()) {
 				continue;
@@ -335,12 +336,10 @@ class DiContainer extends DisposerBase implements IDiContainer
 			$className = (string)$item->data;
 			$result = $this->createFromClassName($className, $arguments, $level, $mappingKeyOnly, $callStack);
 		} else {
-			assert($item->type === DiItem::TYPE_FACTORY); //@phpstan-ignore-line
 			$result = call_user_func($item->data, $this, $callStack);
-		}
-
-		if (is_object($result)) {
-			$this->setMembers($result, $level, $mappingKeyOnly, $callStack);
+			if (is_object($result)) {
+				$this->setMembers($result, $level, $mappingKeyOnly, $callStack);
+			}
 		}
 
 		if ($item->lifecycle === DiItem::LIFECYCLE_SINGLETON) {

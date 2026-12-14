@@ -7,7 +7,6 @@ namespace PeServer\Core\Image;
 use Stringable;
 use PeServer\Core\Code;
 use PeServer\Core\Image\Point;
-use PeServer\Core\Text;
 
 /**
  * 上下左右の座標を保持。
@@ -28,6 +27,7 @@ readonly class Area implements Stringable
 		public Point $rightBottom,
 		public Point $rightTop
 	) {
+		//NOP
 	}
 
 	#region function

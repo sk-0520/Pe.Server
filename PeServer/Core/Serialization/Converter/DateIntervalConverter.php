@@ -22,7 +22,7 @@ class DateIntervalConverter extends TypeConverterBase
 {
 	#region TypeConverterBase
 
-	public function read(string $name, ReflectionNamedType $type, mixed $raw): DateInterval|DateTimeInterface|null
+	public function read(string $name, ReflectionNamedType $type, mixed $raw): DateInterval|null
 	{
 		$targetClassName = $type->getName();
 

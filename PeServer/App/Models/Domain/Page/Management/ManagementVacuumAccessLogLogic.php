@@ -11,6 +11,9 @@ use PeServer\Core\Mvc\Logic\LogicCallMode;
 use PeServer\Core\Mvc\Logic\LogicParameter;
 use PeServer\Core\Stopwatch;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class ManagementVacuumAccessLogLogic extends PageLogicBase
 {
 	public function __construct(LogicParameter $parameter, private AccessLogManager $accessLogManager)

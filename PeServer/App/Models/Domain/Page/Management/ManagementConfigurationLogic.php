@@ -12,6 +12,9 @@ use PeServer\Core\Mvc\Logic\LogicCallMode;
 use PeServer\Core\Mvc\Logic\LogicParameter;
 use PeServer\Core\Text;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class ManagementConfigurationLogic extends PageLogicBase
 {
 	public function __construct(LogicParameter $parameter, private AppConfiguration $config)

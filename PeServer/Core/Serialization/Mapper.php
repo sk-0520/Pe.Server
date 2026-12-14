@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace PeServer\Core\Serialization;
 
 use ArrayAccess;
+use ArrayObject;
 use PeServer\Core\Collections\Arr;
 use PeServer\Core\ReflectionUtility;
 use PeServer\Core\Serialization\Converter\TypeConverterBase;
 use PeServer\Core\Serialization\IMapper;
 use PeServer\Core\Text;
-use PeServer\Core\Throws\KeyNotFoundException;
 use PeServer\Core\Throws\MapperKeyNotFoundException;
 use PeServer\Core\Throws\MapperTypeException;
 use PeServer\Core\Throws\NotImplementedException;
@@ -18,7 +18,6 @@ use PeServer\Core\TypeUtility;
 use ReflectionClass;
 use ReflectionEnum;
 use ReflectionNamedType;
-use TypeError;
 
 /**
  * マッピング通常処理。
@@ -152,6 +151,8 @@ class Mapper implements IMapper
 						}
 						$property->setValue($destination, $nestDestination);
 					} else {
+						assert(is_array($sourceValue) || $sourceValue instanceof ArrayObject);
+						assert(is_object($nestDestination));
 						$this->mapping($sourceValue, $nestDestination);
 					}
 

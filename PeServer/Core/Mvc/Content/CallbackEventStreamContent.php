@@ -5,13 +5,7 @@ declare(strict_types=1);
 namespace PeServer\Core\Mvc\Content;
 
 use Closure;
-use Generator;
 use Iterator;
-use PeServer\Core\Binary;
-use PeServer\Core\Http\HttpStatus;
-use PeServer\Core\Http\ICallbackContent;
-use PeServer\Core\Mime;
-use PeServer\Core\Mvc\Content\DataContent;
 use PeServer\Core\Serialization\JsonSerializer;
 
 /**

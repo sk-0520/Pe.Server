@@ -1,12 +1,10 @@
 <?php
 
-
 declare(strict_types=1);
 
 namespace PeServer\Core\Mvc\Template\Node\Html\Attribute;
 
 use PeServer\Core\Mvc\Template\Node\Attribute\BuildName;
-use PeServer\Core\Mvc\Template\Node\Html\Attribute\Value\DateTimeValue;
 use PeServer\Core\Mvc\Template\Node\Html\Attribute\Value\Loading;
 use PeServer\Core\Mvc\Template\Node\Html\Attribute\Value\ReferrerPolicy;
 use PeServer\Core\Mvc\Template\Node\Html\Attribute\DataAttributes;

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace PeServer\Core\Log;
 
 use PeServer\Core\Log\ILogger;
-use PeServer\Core\Log\LoggerBase;
 
 /**
  * 複数出力ロガー。

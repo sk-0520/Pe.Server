@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace PeServer\App\Cli\HealthCheck;
 
-use Error;
 use PeServer\App\Cli\AppApplicationBase;
-use PeServer\App\Models\AppDatabaseConnection;
 use PeServer\App\Models\Dao\Entities\PeSettingEntityDao;
 use PeServer\Core\Environment;
 use PeServer\Core\Log\ILoggerFactory;

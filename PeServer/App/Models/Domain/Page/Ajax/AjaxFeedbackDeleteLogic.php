@@ -15,6 +15,9 @@ use PeServer\Core\Mvc\Logic\LogicCallMode;
 use PeServer\Core\Mvc\Logic\LogicParameter;
 use PeServer\Core\Throws\FileNotFoundException;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class AjaxFeedbackDeleteLogic extends PageLogicBase
 {
 	public function __construct(LogicParameter $parameter)

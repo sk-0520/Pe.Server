@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace PeServer\Core;
 
 use PeServer\Core\Throws\ArgumentException;
-use PeServer\Core\Throws\RegexException;
 use PeServer\Core\Throws\StringException;
 use PeServer\Core\Throws\Throws;
 use Throwable;
@@ -118,6 +117,7 @@ abstract class Text
 	 */
 	public static function getLength(string $value): int
 	{
+		// @phpstan-ignore impure.functionCall
 		return mb_strlen($value);
 	}
 
@@ -267,7 +267,7 @@ abstract class Text
 	 * @param string $needle 検索文字列。
 	 * @param int $offset 開始文字数目。
 	 * @phpstan-param non-negative-int $offset
-	 * @return int 見つかった文字位置。見つかんない場合は `-1`
+	 * @return int 見つかった文字位置。見つからない場合、または offset が文字列長を超える場合は `-1`
 	 * @phpstan-return non-negative-int|-1
 	 * @throws ArgumentException
 	 */
@@ -275,6 +275,10 @@ abstract class Text
 	{
 		if ($offset < 0) { //@phpstan-ignore-line non-negative-int
 			throw new ArgumentException('$offset');
+		}
+
+		if (self::getLength($haystack) < $offset) {
+			return -1;
 		}
 
 		$result = mb_strpos($haystack, $needle, $offset);
@@ -292,7 +296,7 @@ abstract class Text
 	 * @param string $needle 検索文字列。
 	 * @param int $offset 終端文字数目。
 	 * @phpstan-param non-negative-int $offset
-	 * @return int 見つかった文字位置。見つかんない場合は `-1`
+	 * @return int 見つかった文字位置。見つからない場合、または offset が文字列長を超える場合は `-1`
 	 * @phpstan-return non-negative-int|-1
 	 * @throws ArgumentException
 	 */
@@ -300,6 +304,10 @@ abstract class Text
 	{
 		if ($offset < 0) { //@phpstan-ignore-line [DOCTYPE]
 			throw new ArgumentException('$offset');
+		}
+
+		if (self::getLength($haystack) < $offset) {
+			return -1;
 		}
 
 		$result = mb_strrpos($haystack, $needle, $offset);
@@ -321,6 +329,7 @@ abstract class Text
 	 */
 	public static function startsWith(string $haystack, string $needle, bool $ignoreCase): bool
 	{
+		// @phpstan-ignore impure.functionCall
 		if (!$ignoreCase && function_exists('str_starts_with')) {
 			return str_starts_with($haystack, $needle);
 		}
@@ -332,6 +341,7 @@ abstract class Text
 			return false;
 		}
 
+		// @phpstan-ignore impure.functionCall, impure.functionCall
 		$word = mb_substr($haystack, 0, mb_strlen($needle));
 
 		if ($ignoreCase) {
@@ -351,6 +361,7 @@ abstract class Text
 	 */
 	public static function endsWith(string $haystack, string $needle, bool $ignoreCase): bool
 	{
+		// @phpstan-ignore impure.functionCall
 		if (!$ignoreCase && function_exists('str_ends_with')) {
 			return str_ends_with($haystack, $needle);
 		}
@@ -362,6 +373,7 @@ abstract class Text
 			return false;
 		}
 
+		// @phpstan-ignore impure.functionCall, impure.functionCall
 		$word = mb_substr($haystack, -mb_strlen($needle));
 
 		if ($ignoreCase) {
@@ -381,6 +393,7 @@ abstract class Text
 	 */
 	public static function contains(string $haystack, string $needle, bool $ignoreCase): bool
 	{
+		// @phpstan-ignore impure.functionCall
 		if (!$ignoreCase && function_exists('str_contains')) {
 			return str_contains($haystack, $needle);
 		}
@@ -410,6 +423,7 @@ abstract class Text
 	 */
 	public static function substring(string $value, int $offset, int $length = -1): string
 	{
+		// @phpstan-ignore impure.functionCall
 		return mb_substr($value, $offset, 0 <= $length ? $length : null);
 	}
 
@@ -422,6 +436,7 @@ abstract class Text
 	 */
 	public static function toLower(string $value): string
 	{
+		// @phpstan-ignore impure.functionCall
 		return mb_strtolower($value);
 	}
 
@@ -434,6 +449,7 @@ abstract class Text
 	 */
 	public static function toUpper(string $value): string
 	{
+		// @phpstan-ignore impure.functionCall
 		return mb_strtoupper($value);
 	}
 

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace PeServer\Core\Image;
 
-use Exception;
 use PeServer\Core\Errors\ErrorHandler;
 use PeServer\Core\Image\ImageType;
 use PeServer\Core\Image\Size;
@@ -28,6 +27,7 @@ readonly class ImageInformation
 		public string $mime,
 		public ImageType $type
 	) {
+		//NOP
 	}
 
 	/**

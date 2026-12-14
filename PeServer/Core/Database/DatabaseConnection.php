@@ -6,7 +6,6 @@ namespace PeServer\Core\Database;
 
 use PeServer\Core\Database\DatabaseContext;
 use PeServer\Core\Log\ILoggerFactory;
-use PeServer\Core\Throws\NotImplementedException;
 
 class DatabaseConnection implements IDatabaseConnection
 {
@@ -19,6 +18,7 @@ class DatabaseConnection implements IDatabaseConnection
 		protected readonly ConnectionSetting $setting,
 		protected readonly ILoggerFactory $loggerFactory
 	) {
+		//NOP
 	}
 
 	#region IDatabaseConnection

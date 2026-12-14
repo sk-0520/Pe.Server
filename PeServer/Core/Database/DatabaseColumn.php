@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace PeServer\Core\Database;
 
 use PDO;
-use PeServer\Core\Collections\Arr;
 use PeServer\Core\Text;
 
 /**
@@ -37,6 +36,7 @@ readonly class DatabaseColumn
 		public int $pdoType,
 		public array $flags
 	) {
+		//NOP
 	}
 
 	#region function

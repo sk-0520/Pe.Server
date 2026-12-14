@@ -2,7 +2,7 @@
 
 error_reporting(E_ALL);
 
-require_once(__DIR__ . '/../public_html/PeServer/Core/AutoLoader.php');
+require_once(__DIR__ . '/../PeServer/Core/AutoLoader.php');
 
 use PeServer\App\Models\AppStartup;
 use PeServer\App\Models\AppStartupOption;
@@ -14,11 +14,12 @@ use PeServer\Core\Memory;
 use PeServer\Core\SizeConverter;
 use PeServer\Core\Store\SpecialStore;
 use PeServer\Core\Stopwatch;
+use PeServer\Core\Time;
 
 $autoLoader = new \PeServer\Core\AutoLoader(
 	[
 		'PeServer' => [
-			'directory' => __DIR__ . '/../public_html/PeServer',
+			'directory' => __DIR__ . '/../PeServer',
 		]
 	]
 );
@@ -131,7 +132,6 @@ class Pad
 		echo $counter . PHP_EOL;
 
 		$avgMemory = $totalMemory / $counter;
-		$avgTime = $totalTime  / $counter;
 
 		$sizeConverter = new SizeConverter();
 
@@ -140,10 +140,10 @@ class Pad
 		$totalMemorySize = $sizeConverter->convertHumanReadableByte($totalMemory);
 		$avgMemorySize = $sizeConverter->convertHumanReadableByte($avgMemory);
 
-		$minTime = Stopwatch::nanosecondsToFloat($minTime);
-		$maxTime = Stopwatch::nanosecondsToFloat($maxTime);
-		$totalTime = Stopwatch::nanosecondsToFloat($totalTime);
-		$avgTime = Stopwatch::nanosecondsToFloat($avgTime);
+		$minTime = Time::nanosecondsToFloat($minTime);
+		$maxTime = Time::nanosecondsToFloat($maxTime);
+		$totalTime = Time::nanosecondsToFloat($totalTime);
+		$avgTime = $totalTime / $counter;
 
 		self::puts(" (合計) 時間: $totalTime sec, メモリ: $totalMemorySize");
 		self::puts(" (平均) 時間: $avgTime sec, メモリ: $avgMemorySize");

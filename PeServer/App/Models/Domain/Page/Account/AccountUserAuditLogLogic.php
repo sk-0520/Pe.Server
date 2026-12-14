@@ -12,6 +12,9 @@ use PeServer\Core\Mvc\Pagination;
 use PeServer\Core\Throws\InvalidOperationException;
 use PeServer\Core\TypeUtility;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class AccountUserAuditLogLogic extends PageLogicBase
 {
 	#region define

@@ -8,7 +8,6 @@ require_once(__DIR__ . '/../Libs/highlight.php/HighlightUtilities/functions.php'
 
 use DomainException;
 use Highlight\Highlighter;
-//use \HighlightUtilities;
 use PeServer\Core\Collections\Arr;
 use PeServer\Core\Text;
 use PeServer\Core\TypeUtility;

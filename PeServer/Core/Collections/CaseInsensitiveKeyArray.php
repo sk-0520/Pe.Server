@@ -12,7 +12,6 @@ use Traversable;
 use PeServer\Core\Text;
 use PeServer\Core\Throws\IndexOutOfRangeException;
 use PeServer\Core\Throws\KeyNotFoundException;
-use PeServer\Core\Throws\NotImplementedException;
 use PeServer\Core\Throws\NotSupportedException;
 
 /**

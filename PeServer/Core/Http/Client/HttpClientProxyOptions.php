@@ -26,5 +26,6 @@ readonly class HttpClientProxyOptions
 		public string $userName = Text::EMPTY,
 		public string $password = Text::EMPTY
 	) {
+		//NOP
 	}
 }

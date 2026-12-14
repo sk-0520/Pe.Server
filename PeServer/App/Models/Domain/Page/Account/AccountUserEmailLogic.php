@@ -26,6 +26,9 @@ use PeServer\Core\Mvc\Validator;
 use PeServer\Core\Text;
 use PeServer\Core\Throws\NotImplementedException;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class AccountUserEmailLogic extends PageLogicBase
 {
 	/**

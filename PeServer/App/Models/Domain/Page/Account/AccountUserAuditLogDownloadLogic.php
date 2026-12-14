@@ -30,6 +30,9 @@ use PeServer\Core\TypeUtility;
 use PeServer\Core\Utc;
 use ZipArchive;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class AccountUserAuditLogDownloadLogic extends PageLogicBase
 {
 	#region define

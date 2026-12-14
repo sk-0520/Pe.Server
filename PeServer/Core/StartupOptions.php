@@ -22,5 +22,6 @@ readonly class StartupOptions
 		public string $public,
 		public bool $errorHandling = true,
 	) {
+		//NOP
 	}
 }

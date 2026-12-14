@@ -15,6 +15,7 @@ use PeServer\Core\Mvc\Template\TemplateParameter;
 
 readonly class DefaultPageProps extends Props
 {
+	/** @param TemplateParameter<object|null> $parameter */
 	public function __construct(
 		public TemplateParameter $parameter,
 		public Bcp47 $lang = Bcp47::Japanese,

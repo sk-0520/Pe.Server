@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace PeServer\App\Controllers;
 
-use PeServer\App\Models\AppConfiguration;
-use PeServer\App\Models\AppTemplateOptions;
 use PeServer\App\Models\AppUrl;
 use PeServer\App\Models\AppViewActionResult;
 use PeServer\Core\DI\Inject;
@@ -40,6 +38,10 @@ abstract class DomainControllerBase extends ControllerBase
 
 	#region ControllerBase
 
+	/**
+	 * @template TModel of object|null
+	 * @param TemplateParameter<TModel> $templateParameter
+	 */
 	protected function createViewActionResult(
 		string $templateBaseName,
 		string $actionName,

@@ -1,11 +1,9 @@
 <?php
 
-
 declare(strict_types=1);
 
 namespace PeServer\Core\Mvc\Template\Node\Html\Attribute;
 
-use PeServer\Core\Mvc\Template\Node\Html\Attribute\Value\DateTimeValue;
 use PeServer\Core\Mvc\Template\Node\Html\Attribute\DataAttributes;
 use PeServer\Core\Mvc\Template\Node\Html\Attribute\Value\AutoCapitalize;
 use PeServer\Core\Mvc\Template\Node\Html\Attribute\Value\AutoCorrect;

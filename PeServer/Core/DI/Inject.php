@@ -12,17 +12,18 @@ use PeServer\Core\Text;
  *
  * * コンストラクタ: 割り当ての型を強制。
  * * メンバ変数: 生成後に割り当て処理を実施。
+ *   * readonly プロパティが初期化済みの場合、再代入によりエラーとなる。
  */
 #[Attribute]
 readonly class Inject
 {
 	/**
 	 * 生成。
-	 *
-	 * @param string|class-string $id 優先ID。コンストラクタ設定時は必須。
 	 */
 	public function __construct(
+		/** @var string|class-string $id 優先ID。コンストラクタ設定時は必須。 */
 		public string $id = Text::EMPTY
 	) {
+		//NOP
 	}
 }

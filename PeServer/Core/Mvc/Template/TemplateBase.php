@@ -16,10 +16,12 @@ abstract class TemplateBase implements ITemplate
 	protected function __construct(
 		protected TemplateOptions $options
 	) {
+		//NOP
 	}
 
 	#region function
 
+	/** @param TemplateParameter<object|null> $parameter */
 	abstract public function build(string $templateName, TemplateParameter $parameter): string;
 
 	#endregion

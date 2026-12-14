@@ -9,7 +9,6 @@ use DOMException;
 use PeServer\Core\Html\HtmlDocument;
 use PeServer\Core\Html\HtmlNodeBase;
 use PeServer\Core\Throws\HtmlException;
-use PeServer\Core\Throws\HtmlTagElementException;
 use PeServer\Core\Throws\Throws;
 use Throwable;
 

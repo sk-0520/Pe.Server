@@ -16,7 +16,6 @@ use PeServer\Core\Text;
 use PeServer\Core\Throws\NotSupportedException;
 use PeServer\Core\Throws\Throws;
 use PeServer\Core\Time;
-use PeServer\Core\TypeUtility;
 
 abstract class EventStreamContentBase extends DataContentBase implements ICallbackContent
 {

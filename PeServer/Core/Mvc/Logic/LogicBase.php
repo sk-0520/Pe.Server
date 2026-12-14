@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace PeServer\Core\Mvc\Logic;
 
 use Closure;
-use Iterator;
 use DateInterval;
 use DateTimeImmutable;
+use Iterator;
 use PeServer\Core\Binary;
 use PeServer\Core\Collections\Arr;
 use PeServer\Core\Environment;
@@ -15,41 +15,41 @@ use PeServer\Core\Http\HttpRequest;
 use PeServer\Core\Http\HttpStatus;
 use PeServer\Core\I18n;
 use PeServer\Core\IO\File;
-use PeServer\Core\IO\IOUtility;
 use PeServer\Core\IO\Path;
 use PeServer\Core\IO\Stream;
 use PeServer\Core\Log\ILogger;
 use PeServer\Core\Mime;
-use PeServer\Core\Mvc\Content\ChunkedContentBase;
-use PeServer\Core\Mvc\Content\DataContent;
+use PeServer\Core\Mvc\Content\CallbackChunkedContent;
 use PeServer\Core\Mvc\Content\DataContentBase;
 use PeServer\Core\Mvc\Content\DownloadDataContent;
 use PeServer\Core\Mvc\Content\StaticDataContent;
-use PeServer\Core\Mvc\Content\StreamContent;
-use PeServer\Core\Mvc\Content\CallbackChunkedContent;
 use PeServer\Core\Mvc\Logic\IValidationReceiver;
 use PeServer\Core\Mvc\Logic\LogicCallMode;
 use PeServer\Core\Mvc\Logic\LogicParameter;
-use PeServer\Core\Mvc\Template\TemplateParameter;
 use PeServer\Core\Mvc\Logic\UploadedFile;
 use PeServer\Core\Mvc\Logic\Validator;
+use PeServer\Core\Mvc\RequestModel\RequestParsedResult;
+use PeServer\Core\Mvc\RequestModel\RequestParser;
+use PeServer\Core\Mvc\RequestModel\ResponseWorker;
+use PeServer\Core\Mvc\Template\TemplateParameter;
+use PeServer\Core\ReflectionUtility;
+use PeServer\Core\Serialization\IMapper;
+use PeServer\Core\Serialization\Mapper;
 use PeServer\Core\Store\CookieOptions;
-use PeServer\Core\Store\CookieStore;
 use PeServer\Core\Store\SessionStore;
-use PeServer\Core\Store\SpecialStore;
 use PeServer\Core\Store\Stores;
-use PeServer\Core\Store\Template\TemporaryStore;
 use PeServer\Core\Text;
 use PeServer\Core\Throws\ArgumentException;
 use PeServer\Core\Throws\InvalidOperationException;
 use PeServer\Core\Throws\KeyNotFoundException;
-use PeServer\Core\Throws\NotSupportedException;
 use PeServer\Core\Utc;
+use ReflectionClass;
 
 /**
  * コントローラから呼び出されるロジック基底処理。
  *
  * @phpstan-import-type SameSiteAlias from CookieOptions
+ * @template TModel of object
  */
 abstract class LogicBase implements IValidationReceiver
 {
@@ -74,7 +74,7 @@ abstract class LogicBase implements IValidationReceiver
 	/**
 	 * リクエストデータ。
 	 */
-	private readonly HttpRequest $request;
+	protected readonly HttpRequest $request;
 
 	/**
 	 * HTTPステータスコード。
@@ -111,6 +111,41 @@ abstract class LogicBase implements IValidationReceiver
 	 * 検証処理。
 	 */
 	protected Validator $validator;
+
+	/**
+	 * @var class-string<TModel>|null
+	 */
+	protected ?string $modelClassName = null;
+
+	/** @var LogicCallMode[] */
+	protected array $validateCallModes = [];
+
+	/** @var RequestParsedResult<TModel>|null */
+	private ?RequestParsedResult $requestParsedResult = null;
+
+	//phpcs:disable PSR2.Classes.PropertyDeclaration.Multiple, PSR2.Classes.PropertyDeclaration.ScopeMissing, Generic.WhiteSpace.ScopeIndent.IncorrectExact -- プロパティフックの誤検出
+	/** @var TModel */
+	protected object $model {
+		get {
+			if ($this->requestParsedResult === null) {
+				throw new InvalidOperationException('Request model has not been parsed.');
+			}
+			return $this->requestParsedResult->model;
+		}
+	}
+
+	/** @var ResponseWorker<TModel>|null */
+	private ResponseWorker|null $cachedResponseWorker = null;
+	/** @var ResponseWorker<TModel> */
+	protected ResponseWorker $responseWorker {
+		get {
+			if ($this->cachedResponseWorker === null) {
+				$this->cachedResponseWorker = new ResponseWorker($this->model);
+			}
+			return $this->cachedResponseWorker;
+		}
+	}
+	//phpcs:enable PSR2.Classes.PropertyDeclaration.Multiple, PSR2.Classes.PropertyDeclaration.ScopeMissing, Generic.WhiteSpace.ScopeIndent.IncorrectExact
 
 	/**
 	 * 応答データ。
@@ -417,6 +452,13 @@ abstract class LogicBase implements IValidationReceiver
 		$this->values[$key] = $value;
 	}
 
+	protected function applyModel(): void
+	{
+		$this->responseWorker->setValues(function (string $key, mixed $value): void {
+			$this->values[$key] = $value;
+		});
+	}
+
 	/**
 	 * 検証エラーが存在するか。
 	 *
@@ -482,7 +524,10 @@ abstract class LogicBase implements IValidationReceiver
 	 * @param LogicCallMode $callMode 呼び出し。
 	 * @return void
 	 */
-	abstract protected function validateImpl(LogicCallMode $callMode): void;
+	protected function validateImpl(LogicCallMode $callMode): void
+	{
+		//NOP
+	}
 
 	/**
 	 * 実行ロジック実装。
@@ -533,7 +578,28 @@ abstract class LogicBase implements IValidationReceiver
 	public function run(LogicCallMode $callMode): bool
 	{
 		try {
+			if (!Arr::isNullOrEmpty($this->validateCallModes)) {
+				if ($this->modelClassName === null) {
+					throw new InvalidOperationException("modelClassName");
+				}
+
+				$requestParser = new RequestParser($this->request);
+				$this->requestParsedResult = $requestParser->parse($this->modelClassName);
+			}
+
 			$this->startup($callMode);
+
+			$parsedResult = $this->requestParsedResult;
+			if ($parsedResult !== null && Arr::containsValue($this->validateCallModes, $callMode)) {
+				foreach ($parsedResult->items as $key => $items) {
+					foreach ($items as $item) {
+						$this->addError($key, $item->message);
+					}
+				}
+				if (!$parsedResult->isValid()) {
+					return false;
+				}
+			}
 
 			$this->validate($callMode);
 			if ($this->hasError()) {
@@ -565,14 +631,24 @@ abstract class LogicBase implements IValidationReceiver
 	/**
 	 * View表示用データの取得。
 	 *
-	 * @return TemplateParameter
+	 * @return TemplateParameter<TModel|null>
 	 */
 	public function getViewData(): TemplateParameter
 	{
+		if ($this->requestParsedResult !== null) {
+			$this->applyModel();
+		}
+
+		$model = null;
+		if ($this->requestParsedResult !== null) {
+			$model = $this->requestParsedResult->model;
+		}
+
 		return new TemplateParameter(
 			$this->httpResponseStatus,
 			$this->values,
-			$this->errors
+			$this->errors,
+			$model,
 		);
 	}
 

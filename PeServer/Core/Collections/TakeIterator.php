@@ -33,7 +33,7 @@ class TakeIterator implements Iterator
 		private Iterator $iterator,
 		private readonly int $count
 	) {
-		//nop
+		//NOP
 	}
 
 	#region Iterator

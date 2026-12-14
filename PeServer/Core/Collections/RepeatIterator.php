@@ -32,6 +32,7 @@ class RepeatIterator implements Iterator
 		private mixed $value,
 		private int $count
 	) {
+		//NOP
 	}
 
 	#region Iterator

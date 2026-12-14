@@ -27,5 +27,6 @@ readonly class RouteAction
 		public ActionSetting $actionSetting,
 		public array $params
 	) {
+		//NOP
 	}
 }

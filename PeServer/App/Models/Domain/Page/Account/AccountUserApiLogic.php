@@ -15,6 +15,9 @@ use PeServer\App\Models\SessionKey;
 use PeServer\Core\Mvc\Logic\LogicCallMode;
 use PeServer\Core\Mvc\Logic\LogicParameter;
 
+/**
+ * @extends PageLogicBase<object>
+ */
 class AccountUserApiLogic extends PageLogicBase
 {
 	private const API_KEY_RETRY_COUNT = 10;

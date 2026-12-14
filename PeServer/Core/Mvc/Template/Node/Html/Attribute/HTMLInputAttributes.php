@@ -1,13 +1,9 @@
 <?php
 
-
 declare(strict_types=1);
 
 namespace PeServer\Core\Mvc\Template\Node\Html\Attribute;
 
-use PeServer\Core\Mvc\Template\Node\Html\Attribute\Value\FormMethod;
-
-use PeServer\Core\Mvc\Template\Node\Attribute\BuildAttributeBool;
 use PeServer\Core\Mvc\Template\Node\Attribute\BuildName;
 use PeServer\Core\Mvc\Template\Node\Attribute\Value\IAttributeValue;
 use PeServer\Core\Mvc\Template\Node\Attribute\Value\StringValues;
@@ -20,9 +16,6 @@ use PeServer\Core\Mvc\Template\Node\Html\Attribute\Value\Direction;
 use PeServer\Core\Mvc\Template\Node\Html\Attribute\Value\InputMode;
 use PeServer\Core\Mvc\Template\Node\Html\Attribute\Value\InputType;
 use PeServer\Core\Mvc\Template\Node\Html\Attribute\Value\Popover;
-use PeServer\Core\Mvc\Template\Node\Html\Attribute\Value\Captcha;
-use PeServer\Core\Mvc\Template\Node\Html\Attribute\Value\FormEncType;
-use PeServer\Core\Mvc\Template\Node\Html\Attribute\Value\Target;
 use PeServer\Core\Mvc\Template\Node\Html\Attribute\Value\Translate;
 use PeServer\Core\Mvc\Template\Node\Html\Attribute\Value\VirtualKeyboardPolicy;
 
