@@ -84,13 +84,17 @@ class AccountSignupStep1Logic extends PageLogicBase
 		$accountValidator->isEmail('account_signup_email', $this->model->email);
 
 		$temp = $this->popTemporary(self::TEMP_TOKEN);
-		$tempValue = $temp['value'] ?? Text::EMPTY;
-		$tempToken = $temp['token'] ?? Text::EMPTY;
+		$tempValue = $temp['value'] ?? null;
+		$tempToken = $temp['token'] ?? null;
 
 		$inputValue = $this->model->inputValue;
 		$inputToken = $this->model->token;
 
-		if (!($tempValue === $inputValue && $tempToken == $inputToken)) {
+		if (
+			!is_string($tempValue) || $tempValue === ''
+			|| !is_string($tempToken) || $tempToken === ''
+			|| $tempValue !== $inputValue || $tempToken !== $inputToken
+		) {
 			$this->addError('account_signup_value', I18n::message('error/sign_up_token'));
 		}
 	}

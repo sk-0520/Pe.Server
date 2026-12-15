@@ -46,6 +46,7 @@ class AccountSignupControllerTest extends ItControllerClass
 		$this->assertCount(1, $actual->html->path()->collections("//form[@action='/account/signup'][@method='post']"));
 		$this->assertCount(1, $actual->html->path()->collections("//input[@type='email'][@name='account_signup_email'][@required]"));
 		$this->assertCount(1, $actual->html->path()->collections("//img[@class='token'][@width='56'][@height='28']"));
+		$this->assertCount(0, $actual->html->path()->collections("//img[@class='token'][@data-hash]"));
 		$this->assertCount(2, $actual->html->path()->collections("//section[@class='email-information']//code[@data-clipboard='inline']"));
 		$csrfName = $actual->container->get(WebSecurity::class)->getCsrfKind(WebSecurity::CSRF_KIND_REQUEST_NAME);
 		$this->assertCount(1, $actual->html->path()->collections("//form//input[@name='$csrfName'][@type='hidden']"));
@@ -71,7 +72,54 @@ class AccountSignupControllerTest extends ItControllerClass
 		$this->assertValue('', $actual->html->path()->collections("//input[@name='account_signup_value']")->single());
 		$temporary = $actual->container->get(TemporaryStore::class)->peek('sign_up_token');
 		$this->assertValue($temporary['token'], $actual->html->path()->collections("//input[@name='account_signup_token']")->single());
-		$this->assertCount(1, $actual->html->path()->collections("//img[@data-hash='" . hash('sha256', $temporary['value']) . "']"));
+		$this->assertCount(1, $actual->html->path()->collections("//img[@class='token'][starts-with(@src,'data:image/png;base64,')]"));
+		$this->assertCount(0, $actual->html->path()->collections("//img[@class='token'][@data-hash]"));
+	}
+
+	public static function provider_invalid_challenges(): array
+	{
+		return [
+			'missing challenge' => [null, '', ''],
+			'replayed challenge' => [null, 'test-token', '0123'],
+			'empty stored values' => [['token' => '', 'value' => ''], '', ''],
+			'missing stored value' => [['token' => 'test-token'], 'test-token', ''],
+			'missing stored token' => [['value' => '0123'], '', '0123'],
+			'non-string stored value' => [['token' => 'test-token', 'value' => 123], 'test-token', '123'],
+			'non-string stored token' => [['token' => 123, 'value' => '0123'], '123', '0123'],
+			'incorrect value' => [['token' => 'test-token', 'value' => '0123'], 'test-token', '1234'],
+			'lost leading zero' => [['token' => 'test-token', 'value' => '0123'], 'test-token', '123'],
+			'incorrect token' => [['token' => 'test-token', 'value' => '0123'], 'wrong-token', '0123'],
+			'numeric-like token' => [['token' => '0e123456789012345678', 'value' => '0123'], '0e987654321098765432', '0123'],
+		];
+	}
+
+	#[DataProvider('provider_invalid_challenges')]
+	public function test_step1_rejects_invalid_challenge(?array $stored, string $token, string $value): void
+	{
+		$mailer = $this->createMock(Mailer::class);
+		$mailer->expects($this->never())->method('send');
+		$actual = $this->call(HttpMethod::Post, '/account/signup', new ItOptions(
+			stores: ItMockStores::anonymous(signup1: true),
+			body: ItBody::form([
+				'account_signup_email' => 'signup@example.com',
+				'account_signup_token' => $token,
+				'account_signup_value' => $value,
+			])
+		), function (ItSetup $setup) use ($mailer, $stored): void {
+			$setup->container->registerValue($mailer, Mailer::class);
+			if ($stored !== null) {
+				$setup->container->get(TemporaryStore::class)->push('sign_up_token', $stored);
+			}
+		});
+
+		$this->assertStatusOK($actual);
+		$this->assertCount(1, $actual->html->path()->collections("//input[@name='account_signup_value'][contains(@class,'error')]"));
+		$this->assertValue('', $actual->html->path()->collections("//input[@name='account_signup_value']")->single());
+		$this->assertSame(0, $actual->openDB()->selectSingleCount('select count(*) from sign_up_wait_emails'));
+		$temporary = $actual->container->get(TemporaryStore::class)->peek('sign_up_token');
+		$this->assertNotSame($token, $temporary['token']);
+		$this->assertValue($temporary['token'], $actual->html->path()->collections("//input[@name='account_signup_token']")->single());
+		$this->assertCount(0, $actual->html->path()->collections("//img[@class='token'][@data-hash]"));
 	}
 
 	public function test_step1_invalid_model_refreshes_challenge(): void
@@ -107,9 +155,18 @@ class AccountSignupControllerTest extends ItControllerClass
 		));
 	}
 
-	#[DataProvider('provider_paths')]
-	public function test_step1_send_and_notify(string $path): void
+	public static function provider_valid_challenges(): array
 	{
+		return [
+			['0123'],
+			['0000'],
+		];
+	}
+
+	#[DataProvider('provider_valid_challenges')]
+	public function test_step1_send_and_notify(string $value): void
+	{
+		$path = '/account/signup';
 		$mailer = $this->createMock(Mailer::class);
 		$message = null;
 		$mailer->expects($this->once())->method('send');
@@ -121,12 +178,12 @@ class AccountSignupControllerTest extends ItControllerClass
 			body: ItBody::form([
 				'account_signup_email' => 'signup@example.com',
 				'account_signup_token' => 'test-token',
-				'account_signup_value' => '0123',
+				'account_signup_value' => $value,
 			])
-		), function (ItSetup $setup) use ($mailer): void {
+		), function (ItSetup $setup) use ($mailer, $value): void {
 			$this->assertInstanceOf(IDiRegisterContainer::class, $setup->container);
 			$setup->container->registerValue($mailer, Mailer::class);
-			$setup->container->get(TemporaryStore::class)->push('sign_up_token', ['token' => 'test-token', 'value' => '0123']);
+			$setup->container->get(TemporaryStore::class)->push('sign_up_token', ['token' => 'test-token', 'value' => $value]);
 		});
 		$this->assertRedirectPath(HttpStatus::Found, 'account/signup/notify', null, $actual);
 		$pending = $actual->openDB()->querySingle('select token, email from sign_up_wait_emails');

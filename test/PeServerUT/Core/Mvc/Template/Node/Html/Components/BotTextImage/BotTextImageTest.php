@@ -48,7 +48,7 @@ class BotTextImageTest extends TestClass
 		$xpath = new DOMXPath($dom);
 		$this->assertSame((string)$width, $xpath->evaluate('string(//img/@width)'));
 		$this->assertSame((string)$height, $xpath->evaluate('string(//img/@height)'));
-		$this->assertSame(hash('sha256', $props->text), $xpath->evaluate('string(//img/@data-hash)'));
+		$this->assertSame(0, $xpath->query('//img/@data-hash')->length);
 		$this->assertSame($props->alt, $xpath->evaluate('string(//img/@alt)'));
 		$this->assertSame($props->className, $xpath->evaluate('string(//img/@class)'));
 		$source = $xpath->evaluate('string(//img/@src)');

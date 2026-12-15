@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace PeServer\Core\Mvc\Template\Node\Html\Components\BotTextImage;
 
 use Override;
-use PeServer\Core\Binary;
 use PeServer\Core\CoreDefines;
-use PeServer\Core\Cryptography;
 use PeServer\Core\Image\Color\RgbColor;
 use PeServer\Core\Image\Graphics;
 use PeServer\Core\Image\HorizontalAlignment;
@@ -17,7 +15,6 @@ use PeServer\Core\Image\Rectangle;
 use PeServer\Core\Image\Size;
 use PeServer\Core\Image\TextSetting;
 use PeServer\Core\Image\VerticalAlignment;
-use PeServer\Core\Mvc\Template\Node\Html\Attribute\DataAttributes;
 use PeServer\Core\Mvc\Template\Node\Html\Attribute\HTMLImgAttributes;
 use PeServer\Core\Mvc\Template\Node\Html\HtmlComponentBase;
 use PeServer\Core\Mvc\Template\Node\Html\HtmlComponentTrait;
@@ -64,9 +61,6 @@ class BotTextImage extends HtmlComponentBase
 			height: $this->props->height,
 			alt: Text::isNullOrWhiteSpace($this->props->alt) ? null : $this->props->alt,
 			className: Text::isNullOrWhiteSpace($this->props->className) ? null : $this->props->className,
-			data: new DataAttributes([
-				'hash' => Cryptography::generateHashString('sha256', new Binary($this->props->text)),
-			]),
 		));
 	}
 }
