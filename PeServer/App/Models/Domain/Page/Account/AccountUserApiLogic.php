@@ -14,9 +14,11 @@ use PeServer\App\Models\Data\SessionAccount;
 use PeServer\App\Models\SessionKey;
 use PeServer\Core\Mvc\Logic\LogicCallMode;
 use PeServer\Core\Mvc\Logic\LogicParameter;
+use PeServer\Core\Mvc\Template\TemplateParameter;
+use PeServer\Core\Throws\InvalidOperationException;
 
 /**
- * @extends PageLogicBase<object>
+ * @extends PageLogicBase<AccountUserApiModel>
  */
 class AccountUserApiLogic extends PageLogicBase
 {
@@ -30,6 +32,20 @@ class AccountUserApiLogic extends PageLogicBase
 
 	#region PageLogicBase
 
+	protected ?string $modelClassName = AccountUserApiModel::class;
+	protected array $validateCallModes = [LogicCallMode::Submit];
+
+	/** @return TemplateParameter<AccountUserApiModel> */
+	public function getViewData(): TemplateParameter
+	{
+		$parameter = parent::getViewData();
+		if (!$parameter->model instanceof AccountUserApiModel) {
+			throw new InvalidOperationException();
+		}
+
+		return new TemplateParameter($parameter->httpStatus, $parameter->values, $parameter->errors, $parameter->model);
+	}
+
 	protected function startup(LogicCallMode $callMode): void
 	{
 		/** @var SessionAccount */
@@ -39,7 +55,7 @@ class AccountUserApiLogic extends PageLogicBase
 		$apiKeysEntityDao = new ApiKeysEntityDao($database);
 		$exist = $apiKeysEntityDao->selectExistsApiKeyByUserId($userInfo->userId);
 		$this->isRegister = !$exist;
-		$this->setValue('from_account_api_is_register', $this->isRegister);
+		$this->model->isRegister = $this->isRegister;
 	}
 
 	protected function validateImpl(LogicCallMode $callMode): void
@@ -60,12 +76,15 @@ class AccountUserApiLogic extends PageLogicBase
 				$apiKeysEntityDao = new ApiKeysEntityDao($database);
 				$apiKeyInfo = $apiKeysEntityDao->selectApiKeyByUserId($userInfo->userId);
 
-				$this->setValue('api_key', $apiKeyInfo->fields['api_key']);
-				$this->setValue('created_timestamp', $apiKeyInfo->fields['created_timestamp']);
+				$this->model->apiKey = $apiKeyInfo->fields['api_key'];
+				$this->model->createdTimestamp = $apiKeyInfo->fields['created_timestamp'];
 			}
 
 			$secret = $this->popTemporary('secret_key');
-			$this->setValue('secret_key', $secret);
+			if ($secret !== null && !is_string($secret)) {
+				throw new InvalidOperationException('secret_key');
+			}
+			$this->model->secretKey = $secret;
 
 			return;
 		}

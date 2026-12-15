@@ -22,12 +22,14 @@ use PeServer\Core\Mail\EmailMessage;
 use PeServer\Core\Mail\Mailer;
 use PeServer\Core\Mvc\Logic\LogicCallMode;
 use PeServer\Core\Mvc\Logic\LogicParameter;
+use PeServer\Core\Mvc\Template\TemplateParameter;
 use PeServer\Core\Mvc\Validator;
 use PeServer\Core\Text;
 use PeServer\Core\Throws\NotImplementedException;
+use PeServer\Core\Throws\InvalidOperationException;
 
 /**
- * @extends PageLogicBase<object>
+ * @extends PageLogicBase<AccountUserEmailModel>
  */
 class AccountUserEmailLogic extends PageLogicBase
 {
@@ -41,6 +43,7 @@ class AccountUserEmailLogic extends PageLogicBase
 		'wait_email' => Text::EMPTY,
 		'token_timestamp_utc' => Text::EMPTY,
 	];
+	private bool $modelReady = false;
 
 	public function __construct(LogicParameter $parameter, private AppConfiguration $config, private AppCryptography $cryptography, private Mailer $mailer, private AppTemplate $appTemplate)
 	{
@@ -49,8 +52,26 @@ class AccountUserEmailLogic extends PageLogicBase
 
 	#region PageLogicBase
 
+	protected ?string $modelClassName = AccountUserEmailModel::class;
+	protected array $validateCallModes = [LogicCallMode::Submit];
+
+	/** @return TemplateParameter<AccountUserEmailModel> */
+	public function getViewData(): TemplateParameter
+	{
+		$parameter = parent::getViewData();
+		if (!$parameter->model instanceof AccountUserEmailModel) {
+			throw new InvalidOperationException();
+		}
+
+		$model = clone $parameter->model;
+		$model->token = '';
+		$parameter->values['account_email_token'] = '';
+		return new TemplateParameter($parameter->httpStatus, $parameter->values, $parameter->errors, $model);
+	}
+
 	protected function startup(LogicCallMode $callMode): void
 	{
+		$this->modelReady = true;
 		$userInfo = $this->requireSession(SessionKey::ACCOUNT);
 
 		$database = $this->openDatabase();
@@ -73,15 +94,6 @@ class AccountUserEmailLogic extends PageLogicBase
 		}
 
 		$this->defaultValues['token_timestamp_utc'] = $values->fields['token_timestamp_utc'];
-
-		parent::registerParameterKeys([
-			'account_email_email',
-			'account_email_token',
-			'wait_email',
-			'token_timestamp_utc',
-		], true);
-
-		$this->setValue('account_email_token', Text::EMPTY);
 	}
 
 	protected function validateImpl(LogicCallMode $callMode): void
@@ -90,20 +102,15 @@ class AccountUserEmailLogic extends PageLogicBase
 			return;
 		}
 
-		$mode = $this->getRequest('account_email_mode');
+		$mode = $this->model->mode;
 		if ($mode === 'edit') {
-			$this->validation('account_email_email', function (string $key, string $value) {
-				$accountValidator = new AccountValidator($this, $this->validator);
-				$accountValidator->isEmail($key, $value);
-			});
+			$accountValidator = new AccountValidator($this, $this->validator);
+			$accountValidator->isEmail('account_email_email', $this->model->email);
 		} elseif ($mode === 'confirm') {
-			$this->validation('account_email_token', function (string $key, string $value) {
-				$this->validator->isNotWhiteSpace($key, $value);
-
-				if (Text::isNullOrWhiteSpace($this->defaultValues['token_timestamp_utc'])) {
-					$this->addError($key, I18n::message('error/email_confirm_token_not_found'));
-				}
-			});
+			$this->validator->isNotWhiteSpace('account_email_token', $this->model->token);
+			if (Text::isNullOrWhiteSpace($this->defaultValues['token_timestamp_utc'])) {
+				$this->addError('account_email_token', I18n::message('error/email_confirm_token_not_found'));
+			}
 		} else {
 			$this->logger->warn('不明なモード要求 {0}', $mode);
 			$this->addCommonError(I18n::message('error/unknown_email_mode'));
@@ -116,7 +123,7 @@ class AccountUserEmailLogic extends PageLogicBase
 			return;
 		}
 
-		$mode = $this->getRequest('account_email_mode');
+		$mode = $this->model->mode;
 
 		if ($mode === 'edit') {
 			$this->executeEdit($callMode);
@@ -133,7 +140,7 @@ class AccountUserEmailLogic extends PageLogicBase
 	{
 		$account = $this->requireSession(SessionKey::ACCOUNT);
 
-		$email = $this->getRequest('account_email_email');
+		$email = $this->model->email;
 
 		$params = [
 			'user_id' => $account->userId,
@@ -180,7 +187,7 @@ class AccountUserEmailLogic extends PageLogicBase
 
 		$params = [
 			'user_id' => $account->userId,
-			'token' => $this->getRequest('account_email_token'),
+			'token' => $this->model->token,
 		];
 
 		$database = $this->openDatabase();
@@ -260,12 +267,16 @@ class AccountUserEmailLogic extends PageLogicBase
 
 	protected function cleanup(LogicCallMode $callMode): void
 	{
-		if (!($this->getRequest('account_email_mode') == 'edit' && $callMode === LogicCallMode::Submit)) {
-			$this->setValue('account_email_email', $this->defaultValues['email']);
+		if (!$this->modelReady) {
+			return;
 		}
 
-		$this->setValue('wait_email', $this->defaultValues['wait_email']);
-		$this->setValue('token_timestamp_utc', $this->defaultValues['token_timestamp_utc']);
+		if (!($this->model->mode == 'edit' && $callMode === LogicCallMode::Submit)) {
+			$this->model->email = $this->defaultValues['email'];
+		}
+
+		$this->model->waitEmail = $this->defaultValues['wait_email'];
+		$this->model->tokenTimestampUtc = $this->defaultValues['token_timestamp_utc'];
 	}
 
 	#endregion

@@ -9,11 +9,12 @@ use PeServer\App\Models\Domain\Page\PageLogicBase;
 use PeServer\Core\Mvc\Logic\LogicCallMode;
 use PeServer\Core\Mvc\Logic\LogicParameter;
 use PeServer\Core\Mvc\Pagination;
+use PeServer\Core\Mvc\Template\TemplateParameter;
 use PeServer\Core\Throws\InvalidOperationException;
 use PeServer\Core\TypeUtility;
 
 /**
- * @extends PageLogicBase<object>
+ * @extends PageLogicBase<AccountUserAuditLogModel>
  */
 class AccountUserAuditLogLogic extends PageLogicBase
 {
@@ -30,6 +31,20 @@ class AccountUserAuditLogLogic extends PageLogicBase
 
 	#region PageLogicBase
 
+	protected ?string $modelClassName = AccountUserAuditLogModel::class;
+	protected array $validateCallModes = [LogicCallMode::Submit];
+
+	/** @return TemplateParameter<AccountUserAuditLogModel> */
+	public function getViewData(): TemplateParameter
+	{
+		$parameter = parent::getViewData();
+		if (!$parameter->model instanceof AccountUserAuditLogModel) {
+			throw new InvalidOperationException();
+		}
+
+		return new TemplateParameter($parameter->httpStatus, $parameter->values, $parameter->errors, $parameter->model);
+	}
+
 	protected function validateImpl(LogicCallMode $callMode): void
 	{
 		//NOP
@@ -45,7 +60,7 @@ class AccountUserAuditLogLogic extends PageLogicBase
 
 		$pageNumber = Pagination::FIRST_PAGE_NUMBER;
 		if ($callMode === LogicCallMode::Submit) {
-			$requestPageNumber = $this->getRequest('page_number');
+			$requestPageNumber = $this->model->pageNumber;
 			if (TypeUtility::tryParsePositiveInteger($requestPageNumber, $temp)) {
 				$pageNumber = $temp;
 			}
@@ -58,8 +73,8 @@ class AccountUserAuditLogLogic extends PageLogicBase
 		$pagination = new Pagination($pageNumber, self::ITEM_COUNT_IN_PAGE, $totalCount);
 		$items = $userAuditLogsEntityDao->selectAuditLogsPageItemsFromUserId($userId, ($pagination->currentPageNumber - 1) * $pagination->itemCountInPage, $pagination->itemCountInPage);
 
-		$this->setValue('items', $items);
-		$this->setValue('pager', $pagination);
+		$this->model->items = $items;
+		$this->model->pager = $pagination;
 	}
 
 	#endregion

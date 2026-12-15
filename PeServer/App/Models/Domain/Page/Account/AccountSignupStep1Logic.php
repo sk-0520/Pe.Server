@@ -29,17 +29,20 @@ use PeServer\Core\Mail\EmailMessage;
 use PeServer\Core\Mail\Mailer;
 use PeServer\Core\Mvc\Logic\LogicCallMode;
 use PeServer\Core\Mvc\Logic\LogicParameter;
+use PeServer\Core\Mvc\Template\TemplateParameter;
 use PeServer\Core\Text;
+use PeServer\Core\Throws\InvalidOperationException;
 use PeServer\Core\Web\UrlPath;
 
 /**
- * @extends PageLogicBase<object>
+ * @extends PageLogicBase<AccountSignupStep1Model>
  */
 class AccountSignupStep1Logic extends PageLogicBase
 {
 	use SessionAnonymousTrait;
 
 	private const TEMP_TOKEN = 'sign_up_token';
+	private bool $modelReady = false;
 
 	public function __construct(LogicParameter $parameter, private AppConfiguration $config, private AppCryptography $cryptography, private Mailer $mailer, private AppTemplate $appTemplate, private AppEmailInformation $appEmailInformation, private AppUrl $appUrl)
 	{
@@ -48,16 +51,27 @@ class AccountSignupStep1Logic extends PageLogicBase
 
 	#region PageLogicBase
 
+	protected ?string $modelClassName = AccountSignupStep1Model::class;
+	protected array $validateCallModes = [LogicCallMode::Submit];
+
 	protected function startup(LogicCallMode $callMode): void
 	{
-		$this->setValue('email', $this->appEmailInformation);
+		$this->modelReady = true;
+		$this->model->emailInformation = $this->appEmailInformation;
+		if ($callMode !== LogicCallMode::Initialize) {
+			$this->throwHttpStatusIfNotSignup1(HttpStatus::NotFound);
+		}
+	}
 
-		$this->registerParameterKeys([
-			'value',
-			'account_signup_token',
-			'account_signup_value',
-			'account_signup_email',
-		], true);
+	/** @return TemplateParameter<AccountSignupStep1Model> */
+	public function getViewData(): TemplateParameter
+	{
+		$parameter = parent::getViewData();
+		if (!$parameter->model instanceof AccountSignupStep1Model) {
+			throw new InvalidOperationException();
+		}
+
+		return new TemplateParameter($parameter->httpStatus, $parameter->values, $parameter->errors, $parameter->model);
 	}
 
 	protected function validateImpl(LogicCallMode $callMode): void
@@ -66,19 +80,15 @@ class AccountSignupStep1Logic extends PageLogicBase
 			return;
 		}
 
-		$this->throwHttpStatusIfNotSignup1(HttpStatus::NotFound);
-
-		$this->validation('account_signup_email', function (string $key, string $value) {
-			$accountValidator = new AccountValidator($this, $this->validator);
-			$accountValidator->isEmail($key, $value);
-		});
+		$accountValidator = new AccountValidator($this, $this->validator);
+		$accountValidator->isEmail('account_signup_email', $this->model->email);
 
 		$temp = $this->popTemporary(self::TEMP_TOKEN);
 		$tempValue = $temp['value'] ?? Text::EMPTY;
 		$tempToken = $temp['token'] ?? Text::EMPTY;
 
-		$inputValue = $this->getRequest('account_signup_value');
-		$inputToken = $this->getRequest('account_signup_token');
+		$inputValue = $this->model->inputValue;
+		$inputToken = $this->model->token;
 
 		if (!($tempValue === $inputValue && $tempToken == $inputToken)) {
 			$this->addError('account_signup_value', I18n::message('error/sign_up_token'));
@@ -92,7 +102,7 @@ class AccountSignupStep1Logic extends PageLogicBase
 			return;
 		}
 
-		$email = $this->getRequest('account_signup_email');
+		$email = $this->model->email;
 		$token = UserUtility::generateSignupToken();
 
 		$params = [
@@ -148,6 +158,9 @@ class AccountSignupStep1Logic extends PageLogicBase
 
 	protected function cleanup(LogicCallMode $callMode): void
 	{
+		if (!$this->modelReady) {
+			return;
+		}
 		if ($callMode === LogicCallMode::Submit && Arr::containsKey($this->result, 'token')) {
 			$this->removeTemporary(self::TEMP_TOKEN);
 			return;
@@ -159,9 +172,9 @@ class AccountSignupStep1Logic extends PageLogicBase
 			'token' => $tempToken,
 			'value' => $tempValue,
 		]);
-		$this->setValue('account_signup_token', $tempToken);
-		$this->setValue('account_signup_value', Text::EMPTY);
-		$this->setValue('value', $tempValue);
+		$this->model->token = $tempToken;
+		$this->model->inputValue = Text::EMPTY;
+		$this->model->challenge = $tempValue;
 	}
 
 	#endregion

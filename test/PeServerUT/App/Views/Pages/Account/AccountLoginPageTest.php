@@ -6,6 +6,7 @@ namespace PeServerUT\App\Views\Pages\Account;
 
 use DOMDocument;
 use DOMXPath;
+use PeServer\App\Models\Domain\Page\Account\AccountLoginModel;
 use PeServer\App\Views\Components\Pages\Default\DefaultPage;
 use PeServer\App\Views\Pages\Account\AccountLoginPage;
 use PeServer\Core\Environment;
@@ -54,13 +55,16 @@ class AccountLoginPageTest extends TestClass
 			$security,
 			new HtmlBuilder()
 		);
+		$model = new AccountLoginModel();
+		$model->loginId = 'login<&"';
+		$model->password = 'input<&"';
 		$parameter = new TemplateParameter(HttpStatus::OK, [
 			'account_login_login_id' => 'login<&"',
 			'account_login_password' => 'input<&"',
 		], [
 			'account_login_login_id' => ['invalid <id>'],
 			'account_login_password' => ['invalid <password>'],
-		]);
+		], $model);
 		$page = new AccountLoginPage(new RootProps($parameter), $context);
 		$layout = $this->callInstanceMethod($page, 'getNode');
 		$this->assertInstanceOf(DefaultPage::class, $layout);

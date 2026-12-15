@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace PeServer\App\Views\Pages\Account;
 
 use Override;
-use PeServer\App\Models\Data\Dto\UserInformationDto;
+use PeServer\App\Models\Domain\Page\Account\AccountUserModel;
 use PeServer\App\Models\Domain\PluginState;
 use PeServer\App\Models\Domain\UserLevel;
 use PeServer\Core\Mvc\Template\Node\Fragment;
@@ -22,8 +22,7 @@ use PeServer\Core\Mvc\Template\Node\TextNode;
 use PeServer\Core\Text;
 
 /**
- * @template TRootProps of RootProps
- * @extends AccountPageBase<TRootProps>
+ * @extends AccountPageBase<RootProps<AccountUserModel>>
  */
 class AccountUserPage extends AccountPageBase
 {
@@ -31,10 +30,8 @@ class AccountUserPage extends AccountPageBase
 	protected function getNode(): INode
 	{
 		$b = $this->context->builder;
-		/** @var UserInformationDto $user */
-		$user = $this->props->parameter->values['user'];
-		/** @var array<array{plugin_id:string,plugin_name:string,display_name:string,state:string}> $plugins */
-		$plugins = $this->props->parameter->values['plugins'];
+		$user = $this->props->parameter->model->user;
+		$plugins = $this->props->parameter->model->plugins;
 		$nodes = [];
 		foreach (['ユーザーID' => $user->userId, 'ログインID' => $user->loginId] as $label => $value) {
 			$nodes[] = $b->dt(new HtmlGlobalAttributes(), new TextNode($label));

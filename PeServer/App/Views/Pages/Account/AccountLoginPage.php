@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PeServer\App\Views\Pages\Account;
 
 use Override;
+use PeServer\App\Models\Domain\Page\Account\AccountLoginModel;
 use PeServer\App\Views\Components\Pages\Default\DefaultPage;
 use PeServer\App\Views\Components\Pages\Default\DefaultPageProps;
 use PeServer\Core\Mvc\Template\Node\Fragment;
@@ -27,11 +28,9 @@ use PeServer\Core\Mvc\Template\Node\INode;
 use PeServer\Core\Mvc\Template\Node\NoneNode;
 use PeServer\Core\Mvc\Template\Node\RootProps;
 use PeServer\Core\Mvc\Template\Node\TextNode;
-use PeServer\Core\Text;
 
 /**
- * @template TRootProps of RootProps
- * @extends RootHtmlComponentBase<TRootProps>
+ * @extends RootHtmlComponentBase<RootProps<AccountLoginModel>>
  */
 class AccountLoginPage extends RootHtmlComponentBase
 {
@@ -70,7 +69,7 @@ class AccountLoginPage extends RootHtmlComponentBase
 	#[Override]
 	protected function getNode(): INode
 	{
-		$values = $this->props->parameter->values;
+		$model = $this->props->parameter->model;
 		$errors = $this->props->parameter->errors;
 
 		return new DefaultPage(
@@ -99,7 +98,7 @@ class AccountLoginPage extends RootHtmlComponentBase
 											$this->context->builder->inputText(new HTMLInputTextAttributes(
 												id: 'account_login_login_id',
 												name: 'account_login_login_id',
-												value: Text::toString($values['account_login_login_id'] ?? Text::EMPTY),
+												value: $model->loginId,
 												className: empty($errors['account_login_login_id']) ? 'edit' : 'edit error',
 												autoFocus: true,
 												required: true
@@ -117,7 +116,7 @@ class AccountLoginPage extends RootHtmlComponentBase
 											$this->context->builder->inputPassword(new HTMLInputPasswordAttributes(
 												id: 'account_login_password',
 												name: 'account_login_password',
-												value: Text::toString($values['account_login_password'] ?? Text::EMPTY),
+												value: $model->password,
 												className: empty($errors['account_login_password']) ? 'edit' : 'edit error',
 												required: true
 											)),

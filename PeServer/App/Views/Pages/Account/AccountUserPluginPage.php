@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace PeServer\App\Views\Pages\Account;
 
 use Override;
-use PeServer\App\Models\Data\Dto\PluginCategoryDto;
+use PeServer\App\Models\Domain\Page\Account\AccountUserPluginModel;
 use PeServer\App\Models\Domain\PluginState;
 use PeServer\Core\Mvc\Template\Node\Fragment;
 use PeServer\Core\Mvc\Template\Node\Html\Attribute\HTMLButtonAttributes;
@@ -26,11 +26,9 @@ use PeServer\Core\Mvc\Template\Node\Html\Components\ShowErrorMessages\ShowErrorM
 use PeServer\Core\Mvc\Template\Node\INode;
 use PeServer\Core\Mvc\Template\Node\RootProps;
 use PeServer\Core\Mvc\Template\Node\TextNode;
-use PeServer\Core\Text;
 
 /**
- * @template TRootProps of RootProps
- * @extends AccountPageBase<TRootProps>
+ * @extends AccountPageBase<RootProps<AccountUserPluginModel>>
  */
 class AccountUserPluginPage extends AccountPageBase
 {
@@ -39,8 +37,8 @@ class AccountUserPluginPage extends AccountPageBase
 	{
 		$b = $this->context->builder;
 		$p = $this->props->parameter;
-		$v = $p->values;
-		$register = empty($v['from_account_plugin_plugin_id']);
+		$model = $p->model;
+		$register = empty($model->fromPluginId);
 		$nodes = [
 			$b->dt(new HtmlGlobalAttributes(), new Fragment([
 				new TextNode('プラグインID'),
@@ -67,10 +65,8 @@ class AccountUserPluginPage extends AccountPageBase
 			$this->input('プラグイン表示名', 'account_plugin_display_name', InputHelperType::Text),
 			$b->dt(new HtmlGlobalAttributes(), new TextNode('状態')),
 		];
-		/** @var string[] $states */
-		$states = $v['plugin_state_items'];
-		/** @var string[] $editableStates */
-		$editableStates = $v['plugin_state_editable_items'];
+		$states = $model->states;
+		$editableStates = $model->editableStates;
 		$stateItems = [];
 		foreach ($states as $state) {
 			$stateItems[] = $b->li(new HTMLLiAttributes(), $b->label(new HTMLLabelAttributes(), new Fragment([
@@ -78,7 +74,7 @@ class AccountUserPluginPage extends AccountPageBase
 					name: 'account_plugin_state',
                     value: $state,
 					disabled: !in_array($state, $editableStates),
-					checked: $state === $v['account_plugin_state'],
+					checked: $state === $model->state,
 				)),
 				new TextNode(PluginState::toString($state)),
 			])));
@@ -92,10 +88,8 @@ class AccountUserPluginPage extends AccountPageBase
 		$nodes[] = $this->input('プロジェクトURL', 'account_plugin_project_url', InputHelperType::Url);
 		$nodes[] = $b->dt(new HtmlGlobalAttributes(), new TextNode('説明'));
 		$nodes[] = $b->dd(new HtmlGlobalAttributes(), new MarkdownEditor(new MarkdownEditorProps($p, 'account_plugin_description'), $this->context));
-		/** @var PluginCategoryDto[] $categories */
-		$categories = $v['plugin_categories'];
-		/** @var string[] $mappings */
-		$mappings = $v['plugin_category_mappings'];
+		$categories = $model->categories;
+		$mappings = $model->categoryMappings;
 		$categoryItems = [];
 		foreach ($categories as $category) {
 			$categoryItems[] = $b->li(new HTMLLiAttributes(), $b->label(new HTMLLabelAttributes(), new Fragment([
@@ -110,11 +104,11 @@ class AccountUserPluginPage extends AccountPageBase
 		$nodes[] = $b->dd(new HtmlGlobalAttributes(), $b->ul(new HtmlGlobalAttributes(), new Fragment($categoryItems)));
 		$nodes[] = $this->submit('登録');
 		return $this->layout(
-			$register ? 'プラグイン 登録' : 'プラグイン 編集: ' . Text::toString($v['account_plugin_plugin_name']),
-			$this->form('/account/user/plugin' . ($register ? '' : '/' . Text::toString($v['from_account_plugin_plugin_id'])), 'page-account-plugin', new Fragment([
+			$register ? 'プラグイン 登録' : 'プラグイン 編集: ' . $model->pluginName,
+			$this->form('/account/user/plugin' . ($register ? '' : '/' . $model->fromPluginId), 'page-account-plugin', new Fragment([
 				!$register ? $b->inputHidden(new HTMLInputHiddenAttributes(
 					name: 'from_account_plugin_plugin_id',
-                    value: Text::toString($v['from_account_plugin_plugin_id'])
+                    value: $model->fromPluginId
 				)) : null,
 				$b->dl(new HtmlGlobalAttributes(className: 'input'), new Fragment($nodes)),
 			])),

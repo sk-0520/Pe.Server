@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PeServer\App\Views\Pages\Account;
 
 use Override;
+use PeServer\App\Models\Domain\Page\Account\AccountUserPluginReserveModel;
 use PeServer\Core\Mvc\Template\Node\Fragment;
 use PeServer\Core\Mvc\Template\Node\Html\Attribute\HTMLButtonAttributes;
 use PeServer\Core\Mvc\Template\Node\Html\Attribute\HTMLLiAttributes;
@@ -18,8 +19,7 @@ use PeServer\Core\Mvc\Template\Node\RootProps;
 use PeServer\Core\Mvc\Template\Node\TextNode;
 
 /**
- * @template TRootProps of RootProps
- * @extends AccountPageBase<TRootProps>
+ * @extends AccountPageBase<RootProps<AccountUserPluginReserveModel>>
  */
 class AccountUserPluginReservePage extends AccountPageBase
 {

@@ -15,11 +15,13 @@ use PeServer\Core\Database\IDatabaseContext;
 use PeServer\Core\I18n;
 use PeServer\Core\Mvc\Logic\LogicCallMode;
 use PeServer\Core\Mvc\Logic\LogicParameter;
+use PeServer\Core\Mvc\Template\TemplateParameter;
 use PeServer\Core\Text;
+use PeServer\Core\Throws\InvalidOperationException;
 use PeServer\Core\Uuid;
 
 /**
- * @extends PageLogicBase<object>
+ * @extends PageLogicBase<AccountUserPluginReserveModel>
  */
 class AccountUserPluginReserveLogic extends PageLogicBase
 {
@@ -30,20 +32,26 @@ class AccountUserPluginReserveLogic extends PageLogicBase
 
 	#region PageLogicBase
 
+	protected ?string $modelClassName = AccountUserPluginReserveModel::class;
+	protected array $validateCallModes = [LogicCallMode::Submit];
+
 	protected function startup(LogicCallMode $callMode): void
 	{
-		$keys = [
-			'account_plugin_reserve_plugin_id',
-			'account_plugin_reserve_plugin_name',
-		];
-
-		$this->registerParameterKeys($keys, true);
-
 		if ($callMode === LogicCallMode::Initialize) {
-			foreach ($keys as $key) {
-				$this->setValue($key, Text::EMPTY);
-			}
+			$this->model->pluginId = '';
+			$this->model->pluginName = '';
 		}
+	}
+
+	/** @return TemplateParameter<AccountUserPluginReserveModel> */
+	public function getViewData(): TemplateParameter
+	{
+		$parameter = parent::getViewData();
+		if (!$parameter->model instanceof AccountUserPluginReserveModel) {
+			throw new InvalidOperationException();
+		}
+
+		return new TemplateParameter($parameter->httpStatus, $parameter->values, $parameter->errors, $parameter->model);
 	}
 
 	protected function validateImpl(LogicCallMode $callMode): void
@@ -52,20 +60,15 @@ class AccountUserPluginReserveLogic extends PageLogicBase
 			return;
 		}
 
-		$this->validation('account_plugin_reserve_plugin_id', function (string $key, string $value) {
-			$pluginValidator = new PluginValidator($this, $this->validator, $this->environment);
-			if ($pluginValidator->isPluginId($key, $value)) {
-				$database = $this->openDatabase();
-				$pluginValidator->isFreePluginId($database, $key, $value);
-			}
-		});
-		$this->validation('account_plugin_reserve_plugin_name', function (string $key, string $value) {
-			$pluginValidator = new PluginValidator($this, $this->validator, $this->environment);
-			if ($pluginValidator->isPluginName($key, $value)) {
-				$database = $this->openDatabase();
-				$pluginValidator->isFreePluginName($database, $key, $value);
-			}
-		});
+		$pluginValidator = new PluginValidator($this, $this->validator, $this->environment);
+		if ($pluginValidator->isPluginId('account_plugin_reserve_plugin_id', $this->model->pluginId)) {
+			$database = $this->openDatabase();
+			$pluginValidator->isFreePluginId($database, 'account_plugin_reserve_plugin_id', $this->model->pluginId);
+		}
+		if ($pluginValidator->isPluginName('account_plugin_reserve_plugin_name', $this->model->pluginName)) {
+			$database = $this->openDatabase();
+			$pluginValidator->isFreePluginName($database, 'account_plugin_reserve_plugin_name', $this->model->pluginName);
+		}
 	}
 
 	protected function executeImpl(LogicCallMode $callMode): void
@@ -78,8 +81,8 @@ class AccountUserPluginReserveLogic extends PageLogicBase
 
 		$params = [
 			'user_id' => $userInfo->userId,
-			'plugin_id' => Uuid::adjustGuid($this->getRequest('account_plugin_reserve_plugin_id')),
-			'plugin_name' => $this->getRequest('account_plugin_reserve_plugin_name'),
+			'plugin_id' => Uuid::adjustGuid($this->model->pluginId),
+			'plugin_name' => $this->model->pluginName,
 		];
 
 

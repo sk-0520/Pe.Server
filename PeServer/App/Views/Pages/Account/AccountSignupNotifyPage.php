@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace PeServer\App\Views\Pages\Account;
 
 use Override;
-use PeServer\App\Models\AppEmailInformation;
+use PeServer\App\Models\Domain\Page\Account\AccountSignupNotifyModel;
 use PeServer\App\Views\Components\EmailInformation\EmailInformation;
 use PeServer\App\Views\Components\EmailInformation\EmailInformationProps;
 use PeServer\App\Views\Components\Pages\Default\DefaultPage;
@@ -19,8 +19,7 @@ use PeServer\Core\Mvc\Template\Node\RootProps;
 use PeServer\Core\Mvc\Template\Node\TextNode;
 
 /**
- * @template TRootProps of RootProps
- * @extends RootHtmlComponentBase<TRootProps>
+ * @extends RootHtmlComponentBase<RootProps<AccountSignupNotifyModel>>
  */
 class AccountSignupNotifyPage extends RootHtmlComponentBase
 {
@@ -29,8 +28,7 @@ class AccountSignupNotifyPage extends RootHtmlComponentBase
 	#[Override]
 	protected function getNode(): INode
 	{
-		/** @var AppEmailInformation $email */
-		$email = $this->props->parameter->values['email'];
+		$email = $this->props->parameter->model->emailInformation;
 
 		return new DefaultPage(new DefaultPageProps(
 			parameter: $this->props->parameter,

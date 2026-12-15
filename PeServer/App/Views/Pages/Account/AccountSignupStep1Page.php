@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace PeServer\App\Views\Pages\Account;
 
 use Override;
-use PeServer\App\Models\AppEmailInformation;
+use PeServer\App\Models\Domain\Page\Account\AccountSignupStep1Model;
 use PeServer\App\Views\Components\EmailInformation\EmailInformation;
 use PeServer\App\Views\Components\EmailInformation\EmailInformationProps;
 use PeServer\App\Views\Components\Pages\Default\DefaultPage;
@@ -29,11 +29,9 @@ use PeServer\Core\Mvc\Template\Node\Html\RootHtmlComponentTrait;
 use PeServer\Core\Mvc\Template\Node\INode;
 use PeServer\Core\Mvc\Template\Node\RootProps;
 use PeServer\Core\Mvc\Template\Node\TextNode;
-use PeServer\Core\Text;
 
 /**
- * @template TRootProps of RootProps
- * @extends RootHtmlComponentBase<TRootProps>
+ * @extends RootHtmlComponentBase<RootProps<AccountSignupStep1Model>>
  */
 class AccountSignupStep1Page extends RootHtmlComponentBase
 {
@@ -43,8 +41,7 @@ class AccountSignupStep1Page extends RootHtmlComponentBase
 	protected function getNode(): INode
 	{
 		$parameter = $this->props->parameter;
-		/** @var AppEmailInformation $email */
-		$email = $parameter->values['email'];
+		$model = $parameter->model;
 
 		return new DefaultPage(new DefaultPageProps(
 			parameter: $parameter,
@@ -55,7 +52,7 @@ class AccountSignupStep1Page extends RootHtmlComponentBase
 					new Csrf(new CsrfProps(), $this->context),
 					$this->context->builder->inputHidden(new HTMLInputHiddenAttributes(
 						name: 'account_signup_token',
-						value: Text::toString($parameter->values['account_signup_token']),
+						value: $model->token,
 					)),
 					$this->context->builder->dl(new HtmlGlobalAttributes(className: 'input'), new Fragment([
 						$this->context->builder->dt(new HtmlGlobalAttributes(), new TextNode('メールアドレス')),
@@ -70,7 +67,7 @@ class AccountSignupStep1Page extends RootHtmlComponentBase
 						$this->context->builder->dd(new HtmlGlobalAttributes(), new Fragment([
 							new TextNode('トークン: '),
 							new BotTextImage(new BotTextImageProps(
-								text: Text::toString($parameter->values['value']),
+								text: $model->challenge,
 								alt: 'トークン',
 								width: 56,
 								height: 28,
@@ -97,7 +94,7 @@ class AccountSignupStep1Page extends RootHtmlComponentBase
                         ),
 						$this->context->builder->dd(
                             new HtmlGlobalAttributes(),
-                            new EmailInformation(new EmailInformationProps($email), $this->context)
+                            new EmailInformation(new EmailInformationProps($model->emailInformation), $this->context)
                         ),
 					])),
 				])

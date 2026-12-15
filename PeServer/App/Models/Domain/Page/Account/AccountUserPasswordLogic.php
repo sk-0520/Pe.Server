@@ -6,10 +6,11 @@ namespace PeServer\App\Models\Domain\Page\Account;
 
 use PeServer\Core\I18n;
 use PeServer\Core\Cryptography;
-use PeServer\Core\Text;
 use PeServer\App\Models\AuditLog;
 use PeServer\Core\Mvc\Logic\LogicCallMode;
 use PeServer\Core\Mvc\Logic\LogicParameter;
+use PeServer\Core\Mvc\Template\TemplateParameter;
+use PeServer\Core\Throws\InvalidOperationException;
 use PeServer\App\Models\SessionKey;
 use PeServer\Core\Database\IDatabaseContext;
 use PeServer\App\Models\Domain\AccountValidator;
@@ -17,7 +18,7 @@ use PeServer\App\Models\Domain\Page\PageLogicBase;
 use PeServer\App\Models\Dao\Entities\UserAuthenticationsEntityDao;
 
 /**
- * @extends PageLogicBase<object>
+ * @extends PageLogicBase<AccountUserPasswordModel>
  */
 class AccountUserPasswordLogic extends PageLogicBase
 {
@@ -28,13 +29,25 @@ class AccountUserPasswordLogic extends PageLogicBase
 
 	#region PageLogicBase
 
-	protected function startup(LogicCallMode $callMode): void
+	protected ?string $modelClassName = AccountUserPasswordModel::class;
+	protected array $validateCallModes = [LogicCallMode::Submit];
+
+	/** @return TemplateParameter<AccountUserPasswordModel> */
+	public function getViewData(): TemplateParameter
 	{
-		$this->registerParameterKeys([
-			'account_password_current',
-			'account_password_new',
-			'account_password_confirm',
-		], false);
+		$parameter = parent::getViewData();
+		if (!$parameter->model instanceof AccountUserPasswordModel) {
+			throw new InvalidOperationException();
+		}
+
+		$model = clone $parameter->model;
+		$model->current = '';
+		$model->new = '';
+		$model->confirm = '';
+		$parameter->values['account_password_current'] = '';
+		$parameter->values['account_password_new'] = '';
+		$parameter->values['account_password_confirm'] = '';
+		return new TemplateParameter($parameter->httpStatus, $parameter->values, $parameter->errors, $model);
 	}
 
 	protected function validateImpl(LogicCallMode $callMode): void
@@ -43,32 +56,21 @@ class AccountUserPasswordLogic extends PageLogicBase
 			return;
 		}
 
-		$this->validation('account_password_current', function (string $key, string $value) {
-			$this->validator->isNotWhiteSpace($key, $value);
+		$this->validator->isNotWhiteSpace('account_password_current', $this->model->current);
+		$userInfo = $this->requireSession(SessionKey::ACCOUNT);
+		$database = $this->openDatabase();
+		$userAuthenticationsEntityDao = new UserAuthenticationsEntityDao($database);
+		$passwords = $userAuthenticationsEntityDao->selectPassword($userInfo->userId);
+		if (!Cryptography::verifyPassword($this->model->current, $passwords->fields['current_password'])) {
+			$this->addError('account_password_current', I18n::message('error/password_incorrect'));
+		}
 
-			$userInfo = $this->requireSession(SessionKey::ACCOUNT);
-
-			$database = $this->openDatabase();
-			$userAuthenticationsEntityDao = new UserAuthenticationsEntityDao($database);
-			$passwords = $userAuthenticationsEntityDao->selectPassword($userInfo->userId);
-
-			if (!Cryptography::verifyPassword($value, $passwords->fields['current_password'])) {
-				$this->addError($key, I18n::message('error/password_incorrect'));
-			}
-		});
-
-		$this->validation('account_password_new', function (string $key, string $value) {
-			$accountValidator = new AccountValidator($this, $this->validator);
-			$accountValidator->isPassword($key, $value);
-		}, ['trim' => false]);
-
-		$this->validation('account_password_confirm', function (string $key, string $value) {
-			$this->validator->isNotWhiteSpace($key, $value);
-			$newPassword = $this->getRequest('account_password_new', Text::EMPTY, false);
-			if ($value !== $newPassword) {
-				$this->addError($key, I18n::message('error/password_confirm'));
-			}
-		});
+		$accountValidator = new AccountValidator($this, $this->validator);
+		$accountValidator->isPassword('account_password_new', $this->model->new);
+		$this->validator->isNotWhiteSpace('account_password_confirm', $this->model->confirm);
+		if ($this->model->confirm !== $this->model->new) {
+			$this->addError('account_password_confirm', I18n::message('error/password_confirm'));
+		}
 	}
 
 	protected function executeImpl(LogicCallMode $callMode): void
@@ -79,7 +81,7 @@ class AccountUserPasswordLogic extends PageLogicBase
 
 		$userInfo = $this->requireSession(SessionKey::ACCOUNT);
 
-		$newPassword = $this->getRequest('account_password_new', Text::EMPTY, false);
+		$newPassword = $this->model->new;
 
 		$params = [
 			'user_id' => $userInfo->userId,

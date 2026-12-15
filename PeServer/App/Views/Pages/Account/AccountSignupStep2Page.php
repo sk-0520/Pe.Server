@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PeServer\App\Views\Pages\Account;
 
 use Override;
+use PeServer\App\Models\Domain\Page\Account\AccountSignupStep2Model;
 use PeServer\App\Views\Components\Pages\Default\DefaultPage;
 use PeServer\App\Views\Components\Pages\Default\DefaultPageProps;
 use PeServer\Core\Mvc\Template\Node\Fragment;
@@ -23,11 +24,9 @@ use PeServer\Core\Mvc\Template\Node\INode;
 use PeServer\Core\Mvc\Template\Node\NoneNode;
 use PeServer\Core\Mvc\Template\Node\RootProps;
 use PeServer\Core\Mvc\Template\Node\TextNode;
-use PeServer\Core\Text;
 
 /**
- * @template TRootProps of RootProps
- * @extends RootHtmlComponentBase<TRootProps>
+ * @extends RootHtmlComponentBase<RootProps<AccountSignupStep2Model>>
  */
 class AccountSignupStep2Page extends RootHtmlComponentBase
 {
@@ -66,7 +65,7 @@ class AccountSignupStep2Page extends RootHtmlComponentBase
 			title: 'ユーザー登録 2/2',
 			children: $this->context->builder->form(
 				new HTMLFormAttributes(
-					action: '/account/signup/' . Text::toString($parameter->values['token']),
+					action: '/account/signup/' . $parameter->model->token,
 					method: FormMethod::Post,
 					className: 'page-account-sign-up',
 				),

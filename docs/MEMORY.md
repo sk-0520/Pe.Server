@@ -11,10 +11,15 @@
 
 ## 直近の検証
 
+2026-12-15: Account 画面の入力・表示データを Model に移行。動的なプラグインカテゴリー項目は Logic で読み取り Model に格納する。Account 統合テスト、関連単体テスト、Tool の回帰テストと PHPStan を実行済み。登録フローは HTTP と Mailpit を使い、登録メール受信から URL 遷移、登録完了・ログイン画面表示、完了メール受信まで確認済み。認証画像の値はローカル一時ストアから取得したため、画像の読み取り自体は未検証。
+
+2026-12-15: 実 HTTP と Mailpit で Account の登録・ログイン／ログアウト、プロフィール・パスワード・メール変更、API キー、プラグイン予約／登録／編集、監査ログを確認。入力エラー再表示とメール変更の旧・新アドレスへの通知も確認し、監査ログは49件の JSON と50件の ZIP を検証した。認証画像の値は上記同様に取得した。
+
 2026-11-05 の Smarty 撤去後、単体テスト31件・106 assertions、Home・Management・AccountSignup・AccountFamily・Password の統合テスト114件・776 assertions、PHPStan 全体が成功した。
 
 ## 未解決・確認時の注意
 
+* 2026-12-15: CSRF 不正時の応答・防御を後日確認する。開発環境でログイン済みのプロフィール編集 POST から CSRF トークンを除いたところ、更新は拒否され名前も変更されなかったが、HTTP 500 の Whoops 画面が返った。[CsrfMiddleware](../PeServer/Core/Mvc/Middleware/CsrfMiddleware.php) は HTTP 421 を指定し、[MiddlewareResult](../PeServer/Core/Mvc/Middleware/MiddlewareResult.php) が例外を送出する。開発環境では [HttpErrorHandler](../PeServer/Core/Errors/HttpErrorHandler.php) が Whoops を登録する。本番環境の応答・実効性や他の不正トークン条件は未検証。後日、拒否と更新処理の非実行を各環境で確認し、意図する HTTP ステータスやエラー処理を検討・修正する。
 * 2026-12-13: PHP 8.5 対応時、継承プロパティに `#[Override]` を追加する。プロパティへの適用は [PHP 8.5 以降](https://www.php.net/manual/en/class.override.php)で可能。
 * 2026-12-01: Dev Container の Xdebug は、コンテナー再ビルド後の Apache 経由を含め、VS Code UI でのブレークポイント停止まで確認済み。設定と利用手順は [README](../README.md#dev-container-での-xdebug) を参照。
 * 初回ログイン時に一度発生した匿名セッションの前提条件エラーは原因未確定。URL整理で解消したとは扱わない。

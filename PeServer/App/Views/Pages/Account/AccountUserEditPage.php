@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PeServer\App\Views\Pages\Account;
 
 use Override;
+use PeServer\App\Models\Domain\Page\Account\AccountUserEditModel;
 use PeServer\App\Views\Components\Pages\Default\DefaultPage;
 use PeServer\App\Views\Components\Pages\Default\DefaultPageProps;
 use PeServer\Core\Mvc\Template\Node\Fragment;
@@ -27,8 +28,7 @@ use PeServer\Core\Mvc\Template\Node\RootProps;
 use PeServer\Core\Mvc\Template\Node\TextNode;
 
 /**
- * @template TRootProps of RootProps
- * @extends RootHtmlComponentBase<TRootProps>
+ * @extends RootHtmlComponentBase<RootProps<AccountUserEditModel>>
  */
 class AccountUserEditPage extends RootHtmlComponentBase
 {

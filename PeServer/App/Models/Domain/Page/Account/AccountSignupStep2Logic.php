@@ -30,10 +30,12 @@ use PeServer\Core\Mail\EmailMessage;
 use PeServer\Core\Mail\Mailer;
 use PeServer\Core\Mvc\Logic\LogicCallMode;
 use PeServer\Core\Mvc\Logic\LogicParameter;
+use PeServer\Core\Mvc\Template\TemplateParameter;
 use PeServer\Core\Text;
+use PeServer\Core\Throws\InvalidOperationException;
 
 /**
- * @extends PageLogicBase<object>
+ * @extends PageLogicBase<AccountSignupStep2Model>
  */
 class AccountSignupStep2Logic extends PageLogicBase
 {
@@ -46,19 +48,30 @@ class AccountSignupStep2Logic extends PageLogicBase
 
 	#region PageLogicBase
 
+	protected ?string $modelClassName = AccountSignupStep2Model::class;
+	protected array $validateCallModes = [LogicCallMode::Submit];
+
 	protected function startup(LogicCallMode $callMode): void
 	{
-		$this->registerParameterKeys([
-			'token',
-			'account_signup_email',
-			'account_signup_login_id',
-			'account_signup_password',
-			'account_signup_password_confirm',
-			'account_signup_name',
-		], true);
+		if ($callMode !== LogicCallMode::Initialize) {
+			$this->throwHttpStatusIfNotSignup2(HttpStatus::NotFound);
+		}
+	}
 
-		$this->setValue('account_signup_password', Text::EMPTY);
-		$this->setValue('account_signup_password_confirm', Text::EMPTY);
+	/** @return TemplateParameter<AccountSignupStep2Model> */
+	public function getViewData(): TemplateParameter
+	{
+		$parameter = parent::getViewData();
+		if (!$parameter->model instanceof AccountSignupStep2Model) {
+			throw new InvalidOperationException();
+		}
+
+		$model = clone $parameter->model;
+		$model->password = '';
+		$model->passwordConfirm = '';
+		$parameter->values['account_signup_password'] = '';
+		$parameter->values['account_signup_password_confirm'] = '';
+		return new TemplateParameter($parameter->httpStatus, $parameter->values, $parameter->errors, $model);
 	}
 
 	protected function validateImpl(LogicCallMode $callMode): void
@@ -67,49 +80,30 @@ class AccountSignupStep2Logic extends PageLogicBase
 			return;
 		}
 
-		$this->throwHttpStatusIfNotSignup2(HttpStatus::NotFound);
-
-		$this->validation('account_signup_email', function (string $key, string $value) {
-			$accountValidator = new AccountValidator($this, $this->validator);
-
-			if ($accountValidator->isEmail($key, $value)) {
-				$database = $this->openDatabase();
-				$signUpWaitEmailsEntityDao = new SignUpWaitEmailsEntityDao($database);
-
-				// ミドルウェアでトークン確認しているので取得できない場合は例外でOK
-				$email = $signUpWaitEmailsEntityDao->selectEmail($this->getRequest('token'));
-				$rawEmail = $this->cryptography->decrypt($email);
-				if ($value !== $rawEmail) {
-					$this->addError($key, I18n::message('error/sign_up_not_equal_email'));
-				}
+		$accountValidator = new AccountValidator($this, $this->validator);
+		if ($accountValidator->isEmail('account_signup_email', $this->model->email)) {
+			$database = $this->openDatabase();
+			$signUpWaitEmailsEntityDao = new SignUpWaitEmailsEntityDao($database);
+			$email = $signUpWaitEmailsEntityDao->selectEmail($this->model->token);
+			$rawEmail = $this->cryptography->decrypt($email);
+			if ($this->model->email !== $rawEmail) {
+				$this->addError('account_signup_email', I18n::message('error/sign_up_not_equal_email'));
 			}
-		});
+		}
 
-		$this->validation('account_signup_login_id', function (string $key, string $value) {
-			$accountValidator = new AccountValidator($this, $this->validator);
-			if ($accountValidator->isLoginId($key, $value)) {
-				$database = $this->openDatabase();
-				$accountValidator->isFreeLoginId($database, $key, $value);
-			}
-		});
+		if ($accountValidator->isLoginId('account_signup_login_id', $this->model->loginId)) {
+			$database = $this->openDatabase();
+			$accountValidator->isFreeLoginId($database, 'account_signup_login_id', $this->model->loginId);
+		}
 
-		$this->validation('account_signup_password', function (string $key, string $value) {
-			$accountValidator = new AccountValidator($this, $this->validator);
-			$accountValidator->isPassword($key, $value);
-		}, ['trim' => false]);
+		$accountValidator->isPassword('account_signup_password', $this->model->password);
 
-		$this->validation('account_signup_password_confirm', function (string $key, string $value) {
-			$this->validator->isNotWhiteSpace($key, $value);
-			$newPassword = $this->getRequest('account_signup_password', Text::EMPTY, false);
-			if ($value !== $newPassword) {
-				$this->addError($key, I18n::message('error/password_confirm'));
-			}
-		});
+		$this->validator->isNotWhiteSpace('account_signup_password_confirm', $this->model->passwordConfirm);
+		if ($this->model->passwordConfirm !== $this->model->password) {
+			$this->addError('account_signup_password_confirm', I18n::message('error/password_confirm'));
+		}
 
-		$this->validation('account_signup_name', function (string $key, string $value) {
-			$accountValidator = new AccountValidator($this, $this->validator);
-			$accountValidator->isUserName($key, $value);
-		});
+		$accountValidator->isUserName('account_signup_name', $this->model->name);
 	}
 
 	protected function executeImpl(LogicCallMode $callMode): void
@@ -120,17 +114,17 @@ class AccountSignupStep2Logic extends PageLogicBase
 		}
 
 		$userId = UserUtility::generateUserId();
-		$token = $this->getRequest('token');
-		$email = $this->getRequest('account_signup_email');
-		$password = $this->getRequest('account_signup_password', Text::EMPTY, false);
+		$token = $this->model->token;
+		$email = $this->model->email;
+		$password = $this->model->password;
 
 		$params = [
 			'token' => $token,
 			'user_id' => $userId,
-			'login_id' => $this->getRequest('account_signup_login_id'),
+			'login_id' => $this->model->loginId,
 			'email' => $this->cryptography->encrypt($email),
 			'mark_email' => $this->cryptography->toMark($email),
-			'user_name' => $this->getRequest('account_signup_name'),
+			'user_name' => $this->model->name,
 			'password' => Cryptography::hashPassword($password)
 		];
 

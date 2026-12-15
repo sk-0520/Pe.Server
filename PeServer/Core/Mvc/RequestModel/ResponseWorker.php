@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace PeServer\Core\Mvc\RequestModel;
 
-use PeServer\Core\Collections\Arr;
 use PeServer\Core\Mvc\RequestModel\ModelUtility;
 use ReflectionClass;
 
@@ -56,8 +55,6 @@ class ResponseWorker
 	 */
 	public function setValues(callable $callbackSetValue): void
 	{
-		$setPropertyNames = [];
-
 		$properties = $this->reflectionClass->getProperties();
 
 		foreach ($properties as $property) {
@@ -71,24 +68,7 @@ class ResponseWorker
 			}
 
 			$name = ModelUtility::getPropertyName($property, $mapping);
-			$values[$name] = $property->getValue($this->model);
-			$callbackSetValue($name, $values[$name]);
-			$setPropertyNames[] = $name;
-		}
-
-		foreach ($properties as $property) {
-			$mapping = ModelUtility::getModelMapping($property);
-			$name = ModelUtility::getPropertyName($property, $mapping);
-
-			if (
-				Arr::in($setPropertyNames, $name)
-				|| !ModelUtility::isProperty($property)
-				|| !$property->isInitialized($this->model)
-			) {
-				continue;
-			}
-
-			$callbackSetValue($name, $this->model->{$property->getName()});
+			$callbackSetValue($name, $property->getValue($this->model));
 		}
 	}
 

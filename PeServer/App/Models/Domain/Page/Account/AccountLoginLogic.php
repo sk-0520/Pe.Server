@@ -19,12 +19,12 @@ use PeServer\Core\Http\HttpStatus;
 use PeServer\Core\I18n;
 use PeServer\Core\Mvc\Logic\LogicCallMode;
 use PeServer\Core\Mvc\Logic\LogicParameter;
-use PeServer\Core\Mvc\Validator;
-use PeServer\Core\Web\WebSecurity;
+use PeServer\Core\Mvc\Template\TemplateParameter;
 use PeServer\Core\Text;
+use PeServer\Core\Throws\InvalidOperationException;
 
 /**
- * @extends PageLogicBase<object>
+ * @extends PageLogicBase<AccountLoginModel>
  */
 class AccountLoginLogic extends PageLogicBase
 {
@@ -43,12 +43,31 @@ class AccountLoginLogic extends PageLogicBase
 
 	#region PageLogicBase
 
+	protected ?string $modelClassName = AccountLoginModel::class;
+	protected array $validateCallModes = [LogicCallMode::Submit];
+
 	protected function startup(LogicCallMode $callMode): void
 	{
-		$this->registerParameterKeys([
-			'account_login_login_id',
-			'account_login_password',
-		], false);
+		if ($callMode !== LogicCallMode::Initialize) {
+			$this->throwHttpStatusIfNotLogin(HttpStatus::NotFound);
+		}
+	}
+
+	/** @return TemplateParameter<AccountLoginModel> */
+	public function getViewData(): TemplateParameter
+	{
+		$parameter = parent::getViewData();
+		if (!$parameter->model instanceof AccountLoginModel) {
+			throw new InvalidOperationException();
+		}
+
+		$model = clone $parameter->model;
+		$model->loginId = '';
+		$model->password = '';
+		$parameter->values['account_login_login_id'] = '';
+		$parameter->values['account_login_password'] = '';
+
+		return new TemplateParameter($parameter->httpStatus, $parameter->values, $parameter->errors, $model);
 	}
 
 	protected function validateImpl(LogicCallMode $callMode): void
@@ -57,15 +76,11 @@ class AccountLoginLogic extends PageLogicBase
 			return;
 		}
 
-		$this->throwHttpStatusIfNotLogin(HttpStatus::NotFound);
-
-		$loginId = $this->getRequest('account_login_login_id');
-		if (Text::isNullOrWhiteSpace($loginId)) {
+		if (Text::isNullOrWhiteSpace($this->model->loginId)) {
 			$this->addCommonError(I18n::message(self::ERROR_LOGIN_PARAMETER));
 		}
 
-		$password = $this->getRequest('account_login_password');
-		if (Text::isNullOrWhiteSpace($password)) {
+		if (Text::isNullOrWhiteSpace($this->model->password)) {
 			$this->addCommonError(I18n::message(self::ERROR_LOGIN_PARAMETER));
 		}
 	}
@@ -90,7 +105,7 @@ class AccountLoginLogic extends PageLogicBase
 			$this->logger->info('通常 ユーザー 検証');
 		}
 
-		$user = $userDomainDao->selectLoginUser($this->getRequest('account_login_login_id'));
+		$user = $userDomainDao->selectLoginUser($this->model->loginId);
 
 		if ($user === null) {
 			$this->addCommonError(I18n::message(self::ERROR_LOGIN_PARAMETER));
@@ -103,7 +118,7 @@ class AccountLoginLogic extends PageLogicBase
 			return;
 		}
 
-		$loginRawPassword = $this->getRequest('account_login_password');
+		$loginRawPassword = $this->model->password;
 		// パスワード突合
 		$verifyOk = Cryptography::verifyPassword($loginRawPassword, $user->currentPassword);
 		if (!$verifyOk) {

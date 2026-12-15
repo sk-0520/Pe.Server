@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PeServer\App\Views\Pages\Account;
 
 use Override;
+use PeServer\App\Models\Domain\Page\Account\AccountUserApiModel;
 use PeServer\Core\Mvc\Template\Node\Fragment;
 use PeServer\Core\Mvc\Template\Node\Html\Attribute\DataAttributes;
 use PeServer\Core\Mvc\Template\Node\Html\Attribute\HtmlGlobalAttributes;
@@ -13,11 +14,9 @@ use PeServer\Core\Mvc\Template\Node\Html\Attribute\HTMLTableHeaderCellAttributes
 use PeServer\Core\Mvc\Template\Node\INode;
 use PeServer\Core\Mvc\Template\Node\RootProps;
 use PeServer\Core\Mvc\Template\Node\TextNode;
-use PeServer\Core\Text;
 
 /**
- * @template TRootProps of RootProps
- * @extends AccountPageBase<TRootProps>
+ * @extends AccountPageBase<RootProps<AccountUserApiModel>>
  */
 class AccountUserApiPage extends AccountPageBase
 {
@@ -25,22 +24,22 @@ class AccountUserApiPage extends AccountPageBase
 	protected function getNode(): INode
 	{
 		$b = $this->context->builder;
-		$v = $this->props->parameter->values;
-		$register = $v['from_account_api_is_register'];
+		$model = $this->props->parameter->model;
+		$register = $model->isRegister;
 		$rows = [];
 		if (!$register) {
 			$rows[] = $b->tr(new HtmlGlobalAttributes(), new Fragment([
-				$b->td(new HTMLTableCellAttributes(), $b->pre(new HtmlGlobalAttributes(data: new DataAttributes(['clipboard' => 'block'])), new TextNode(Text::toString($v['api_key'])))),
-				$b->td(new HTMLTableCellAttributes(), new TextNode(Text::toString($v['created_timestamp']))),
+				$b->td(new HTMLTableCellAttributes(), $b->pre(new HtmlGlobalAttributes(data: new DataAttributes(['clipboard' => 'block'])), new TextNode($model->apiKey))),
+				$b->td(new HTMLTableCellAttributes(), new TextNode($model->createdTimestamp)),
 			]));
-			if (!empty($v['secret_key'])) {
+			if (!empty($model->secretKey)) {
 				$rows[] = $b->tr(
                     new HtmlGlobalAttributes(),
                     $b->th(new HTMLTableHeaderCellAttributes(colSpan: 2), new TextNode('シークレットキー'))
                 );
 				$rows[] = $b->tr(new HtmlGlobalAttributes(), $b->td(
                     new HTMLTableCellAttributes(colSpan: 2),
-                    $b->pre(new HtmlGlobalAttributes(data: new DataAttributes(['clipboard' => 'block'])), new TextNode(Text::toString($v['secret_key'])))
+                    $b->pre(new HtmlGlobalAttributes(data: new DataAttributes(['clipboard' => 'block'])), new TextNode($model->secretKey))
                 ));
 				$rows[] = $b->tr(new HtmlGlobalAttributes(), $b->td(
                     new HTMLTableCellAttributes(colSpan: 2),

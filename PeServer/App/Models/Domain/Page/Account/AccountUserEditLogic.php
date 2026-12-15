@@ -15,9 +15,11 @@ use PeServer\Core\Database\IDatabaseContext;
 use PeServer\Core\I18n;
 use PeServer\Core\Mvc\Logic\LogicCallMode;
 use PeServer\Core\Mvc\Logic\LogicParameter;
+use PeServer\Core\Mvc\Template\TemplateParameter;
+use PeServer\Core\Throws\InvalidOperationException;
 
 /**
- * @extends PageLogicBase<object>
+ * @extends PageLogicBase<AccountUserEditModel>
  */
 class AccountUserEditLogic extends PageLogicBase
 {
@@ -28,13 +30,18 @@ class AccountUserEditLogic extends PageLogicBase
 
 	#region PageLogicBase
 
-	protected function startup(LogicCallMode $callMode): void
+	protected ?string $modelClassName = AccountUserEditModel::class;
+	protected array $validateCallModes = [LogicCallMode::Submit];
+
+	/** @return TemplateParameter<AccountUserEditModel> */
+	public function getViewData(): TemplateParameter
 	{
-		$this->registerParameterKeys([
-			'account_edit_name',
-			'account_edit_website',
-			'account_edit_description',
-		], true);
+		$parameter = parent::getViewData();
+		if (!$parameter->model instanceof AccountUserEditModel) {
+			throw new InvalidOperationException();
+		}
+
+		return new TemplateParameter($parameter->httpStatus, $parameter->values, $parameter->errors, $parameter->model);
 	}
 
 	protected function validateImpl(LogicCallMode $callMode): void
@@ -43,20 +50,10 @@ class AccountUserEditLogic extends PageLogicBase
 			return;
 		}
 
-		$this->validation('account_edit_name', function (string $key, string $value) {
-			$accountValidator = new AccountValidator($this, $this->validator);
-			$accountValidator->isUserName($key, $value);
-		});
-
-		$this->validation('account_edit_website', function (string $key, string $value) {
-			$accountValidator = new AccountValidator($this, $this->validator);
-			$accountValidator->isWebsite($key, $value);
-		});
-
-		$this->validation('account_edit_description', function (string $key, string $value) {
-			$accountValidator = new AccountValidator($this, $this->validator);
-			$accountValidator->isDescription($key, $value);
-		});
+		$accountValidator = new AccountValidator($this, $this->validator);
+		$accountValidator->isUserName('account_edit_name', $this->model->name);
+		$accountValidator->isWebsite('account_edit_website', $this->model->website);
+		$accountValidator->isDescription('account_edit_description', $this->model->description);
 	}
 
 	protected function executeImpl(LogicCallMode $callMode): void
@@ -77,15 +74,9 @@ class AccountUserEditLogic extends PageLogicBase
 
 		$userEditData = $usersEntityDao->selectUserEditData($userInfo->userId);
 
-		$map = [
-			'name' => 'account_edit_name',
-			'website' => 'account_edit_website',
-			'description' => 'account_edit_description',
-		];
-
-		foreach ($userEditData->fields as $key => $value) {
-			$this->setValue($map[$key], $value);
-		}
+		$this->model->name = $userEditData->fields['name'];
+		$this->model->website = $userEditData->fields['website'];
+		$this->model->description = $userEditData->fields['description'];
 	}
 
 	private function executeSubmit(LogicCallMode $callMode): void
@@ -94,9 +85,9 @@ class AccountUserEditLogic extends PageLogicBase
 
 		$params = [
 			'user_id' => $userInfo->userId,
-			'user_name' => $this->getRequest('account_edit_name'),
-			'website' => $this->getRequest('account_edit_website'),
-			'description' => $this->getRequest('account_edit_description'),
+			'user_name' => $this->model->name,
+			'website' => $this->model->website,
+			'description' => $this->model->description,
 		];
 
 		$database = $this->openDatabase();

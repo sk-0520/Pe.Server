@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PeServerUT\App\Models\Domain\Page\Tool;
 
 use PeServer\App\Models\Domain\Page\Tool\ToolBase64Logic;
+use PeServer\App\Models\Domain\Page\Tool\ToolBase64Model;
 use PeServer\Core\Environment;
 use PeServer\Core\Http\HttpHeader;
 use PeServer\Core\Http\HttpMethod;
@@ -56,8 +57,9 @@ class ToolBase64LogicTest extends TestClass
 			'tool_base64_input' => '',
 			'tool_base64_kind' => 'encode',
 			'tool_base64_result' => '',
-			'has_result' => false,
 		], $view->values);
+		$this->assertInstanceOf(ToolBase64Model::class, $view->model);
+		$this->assertFalse($view->model->hasResult);
 		$this->assertSame([], $view->errors);
 	}
 
@@ -69,13 +71,15 @@ class ToolBase64LogicTest extends TestClass
 		]);
 
 		$this->assertTrue($logic->run(LogicCallMode::Initialize));
+		$view = $logic->getViewData();
 		$this->assertSame([
 			'tool_base64_input' => '初期値',
 			'tool_base64_kind' => 'encode',
 			'tool_base64_result' => '',
-			'has_result' => false,
-		], $logic->getViewData()->values);
-		$this->assertSame([], $logic->getViewData()->errors);
+		], $view->values);
+		$this->assertInstanceOf(ToolBase64Model::class, $view->model);
+		$this->assertFalse($view->model->hasResult);
+		$this->assertSame([], $view->errors);
 	}
 
 	#[TestWith([" \tあ\n ", ' encode ', 'あ', 'encode', '44GC'])]
@@ -103,8 +107,9 @@ class ToolBase64LogicTest extends TestClass
 			'tool_base64_input' => $expectedInput,
 			'tool_base64_kind' => $expectedKind,
 			'tool_base64_result' => $expectedResult,
-			'has_result' => true,
 		], $view->values);
+		$this->assertInstanceOf(ToolBase64Model::class, $view->model);
+		$this->assertTrue($view->model->hasResult);
 		$this->assertSame([], $view->errors);
 	}
 
@@ -127,8 +132,9 @@ class ToolBase64LogicTest extends TestClass
 			'tool_base64_input' => $expectedInput,
 			'tool_base64_kind' => $expectedKind,
 			'tool_base64_result' => '',
-			'has_result' => false,
 		], $view->values);
+		$this->assertInstanceOf(ToolBase64Model::class, $view->model);
+		$this->assertFalse($view->model->hasResult);
 		$this->assertSame($expectedErrors, $view->errors);
 	}
 
@@ -143,7 +149,9 @@ class ToolBase64LogicTest extends TestClass
 
 		$this->assertFalse($logic->run(LogicCallMode::Submit));
 		$view = $logic->getViewData();
-		$this->assertFalse($view->values['has_result']);
+		$this->assertArrayNotHasKey('has_result', $view->values);
+		$this->assertInstanceOf(ToolBase64Model::class, $view->model);
+		$this->assertFalse($view->model->hasResult);
 		$this->assertSame('client result', $view->values['tool_base64_result']);
 		$this->assertSame(['tool_base64_input' => ['未入力です']], $view->errors);
 	}
@@ -156,8 +164,11 @@ class ToolBase64LogicTest extends TestClass
 		]);
 
 		$this->assertFalse($logic->run(LogicCallMode::Submit));
-		$this->assertSame(['tool_base64_input' => ['入力値の形式が正しくありません']], $logic->getViewData()->errors);
-		$this->assertSame('', $logic->getViewData()->values['tool_base64_input']);
-		$this->assertFalse($logic->getViewData()->values['has_result']);
+		$view = $logic->getViewData();
+		$this->assertSame(['tool_base64_input' => ['入力値の形式が正しくありません']], $view->errors);
+		$this->assertSame('', $view->values['tool_base64_input']);
+		$this->assertArrayNotHasKey('has_result', $view->values);
+		$this->assertInstanceOf(ToolBase64Model::class, $view->model);
+		$this->assertFalse($view->model->hasResult);
 	}
 }

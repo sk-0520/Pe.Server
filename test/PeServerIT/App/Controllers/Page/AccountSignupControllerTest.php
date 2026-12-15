@@ -11,6 +11,7 @@ use PeServer\App\Models\Dao\Entities\UserAuthenticationsEntityDao;
 use PeServer\App\Models\SessionKey;
 use PeServer\Core\Cryptography;
 use PeServer\Core\DI\IDiRegisterContainer;
+use PeServer\Core\Http\HttpHeader;
 use PeServer\Core\Http\HttpMethod;
 use PeServer\Core\Http\HttpStatus;
 use PeServer\Core\Mail\EmailMessage;
@@ -71,6 +72,39 @@ class AccountSignupControllerTest extends ItControllerClass
 		$temporary = $actual->container->get(TemporaryStore::class)->peek('sign_up_token');
 		$this->assertValue($temporary['token'], $actual->html->path()->collections("//input[@name='account_signup_token']")->single());
 		$this->assertCount(1, $actual->html->path()->collections("//img[@data-hash='" . hash('sha256', $temporary['value']) . "']"));
+	}
+
+	public function test_step1_invalid_model_refreshes_challenge(): void
+	{
+		$header = new HttpHeader();
+		$header->setValue('Content-Type', 'application/json');
+		$actual = $this->call(HttpMethod::Post, '/account/signup', new ItOptions(
+			stores: ItMockStores::anonymous(signup1: true),
+			httpHeader: $header,
+			body: ItBody::json([
+				'account_signup_email' => ['invalid'],
+				'account_signup_token' => 'submitted-token',
+				'account_signup_value' => 'submitted-value',
+			])
+		));
+
+		$this->assertStatusOK($actual);
+		$this->assertCount(1, $actual->html->path()->collections("//input[@name='account_signup_email'][contains(@class,'error')]"));
+		$this->assertValue('', $actual->html->path()->collections("//input[@name='account_signup_value']")->single());
+		$temporary = $actual->container->get(TemporaryStore::class)->peek('sign_up_token');
+		$this->assertNotSame('submitted-token', $temporary['token']);
+		$this->assertValue($temporary['token'], $actual->html->path()->collections("//input[@name='account_signup_token']")->single());
+	}
+
+	public function test_step1_invalid_model_requires_anonymous_session(): void
+	{
+		$header = new HttpHeader();
+		$header->setValue('Content-Type', 'application/json');
+		$this->expectException(HttpStatusException::class);
+		$this->call(HttpMethod::Post, '/account/signup', new ItOptions(
+			httpHeader: $header,
+			body: ItBody::json(['account_signup_email' => ['invalid']])
+		));
 	}
 
 	#[DataProvider('provider_paths')]

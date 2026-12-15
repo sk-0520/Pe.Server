@@ -13,9 +13,11 @@ use PeServer\App\Models\Domain\Page\PageLogicBase;
 use PeServer\App\Models\Dao\Entities\UsersEntityDao;
 use PeServer\App\Models\Dao\Entities\PluginsEntityDao;
 use PeServer\Core\Collections\Arr;
+use PeServer\Core\Mvc\Template\TemplateParameter;
+use PeServer\Core\Throws\InvalidOperationException;
 
 /**
- * @extends PageLogicBase<object>
+ * @extends PageLogicBase<AccountUserModel>
  */
 class AccountUserLogic extends PageLogicBase
 {
@@ -25,6 +27,20 @@ class AccountUserLogic extends PageLogicBase
 	}
 
 	#region PageLogicBase
+
+	protected ?string $modelClassName = AccountUserModel::class;
+	protected array $validateCallModes = [LogicCallMode::Submit];
+
+	/** @return TemplateParameter<AccountUserModel> */
+	public function getViewData(): TemplateParameter
+	{
+		$parameter = parent::getViewData();
+		if (!$parameter->model instanceof AccountUserModel) {
+			throw new InvalidOperationException();
+		}
+
+		return new TemplateParameter($parameter->httpStatus, $parameter->values, $parameter->errors, $parameter->model);
+	}
 
 	protected function validateImpl(LogicCallMode $callMode): void
 	{
@@ -43,8 +59,8 @@ class AccountUserLogic extends PageLogicBase
 		$userInfoData = $usersEntityDao->selectUserInfoData($userInfo->userId);
 		$userPlugins = $pluginsEntityDao->selectPluginByUserId($userInfo->userId);
 
-		$this->setValue('user', $userInfoData);
-		$this->setValue('plugins', $userPlugins->rows);
+		$this->model->user = $userInfoData;
+		$this->model->plugins = $userPlugins->rows;
 	}
 
 	#endregion

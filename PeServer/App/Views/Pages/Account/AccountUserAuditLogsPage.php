@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace PeServer\App\Views\Pages\Account;
 
 use Override;
-use PeServer\Core\Database\DatabaseTableResult;
-use PeServer\Core\Mvc\Pagination;
+use PeServer\App\Models\Domain\Page\Account\AccountUserAuditLogModel;
 use PeServer\Core\Mvc\Template\Node\Fragment;
 use PeServer\Core\Mvc\Template\Node\Html\Attribute\DataAttributes;
 use PeServer\Core\Mvc\Template\Node\Html\Attribute\HtmlGlobalAttributes;
@@ -21,8 +20,7 @@ use PeServer\Core\Mvc\Template\Node\RootProps;
 use PeServer\Core\Mvc\Template\Node\TextNode;
 
 /**
- * @template TRootProps of RootProps
- * @extends AccountPageBase<TRootProps>
+ * @extends AccountPageBase<RootProps<AccountUserAuditLogModel>>
  */
 class AccountUserAuditLogsPage extends AccountPageBase
 {
@@ -30,10 +28,8 @@ class AccountUserAuditLogsPage extends AccountPageBase
 	protected function getNode(): INode
 	{
 		$b = $this->context->builder;
-		/** @var DatabaseTableResult<array{timestamp:string,event:string,info:string,ip_address:string,user_agent:string}> $items */
-		$items = $this->props->parameter->values['items'];
-		/** @var Pagination $pager */
-		$pager = $this->props->parameter->values['pager'];
+		$items = $this->props->parameter->model->items;
+		$pager = $this->props->parameter->model->pager;
 		$headers = [];
 		foreach (['*', 'TIMESTAMP', 'EVENT', 'INFO', 'IP ADDR', 'UA'] as $label) {
 			$headers[] = $b->th(new HTMLTableHeaderCellAttributes(), new TextNode($label));

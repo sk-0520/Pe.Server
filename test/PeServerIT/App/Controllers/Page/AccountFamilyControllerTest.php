@@ -179,6 +179,20 @@ class AccountFamilyControllerTest extends ItControllerClass
 		$this->assertCount(0, $user->html->path()->collections("//*[@id='node-template-indicator']"));
 	}
 
+	public function test_password_confirmation_preserves_existing_trimming(): void
+	{
+		$actual = $this->call(HttpMethod::Post, '/account/user/password', $this->options([
+			'account_password_current' => ' password123 ',
+			'account_password_new' => 'newpassword123 ',
+			'account_password_confirm' => 'newpassword123 ',
+		]), $this->seed(...));
+
+		$this->assertStatusOK($actual);
+		$this->assertCount(1, $actual->html->path()->collections("//input[@name='account_password_confirm'][@value=''][contains(@class,'error')]"));
+		$password = (new UserAuthenticationsEntityDao($actual->openDB()))->selectPassword(ItMockStores::SESSION_ACCOUNT_USER_ID)->fields['current_password'];
+		$this->assertTrue(Cryptography::verifyPassword('password123', $password));
+	}
+
 	#[DataProvider('provider_routes')]
 	public function test_email_request_and_invalid_token(string $base, string $suffix): void
 	{
@@ -319,6 +333,25 @@ class AccountFamilyControllerTest extends ItControllerClass
 		$this->assertCount(1, $actual->html->path()->collections("//script[contains(@src,'/scripts/plugin_edit.js')]"));
 		$this->assertTextNode('**preview**', $actual->html->path()->collections("//textarea[@data-markdown-result='.markdown-browser']")->single());
 		$this->assertTextNode('preview', $actual->html->path()->collections("//section[@class='markdown markdown-browser']//strong")->single());
+	}
+
+	public function test_plugin_update_failure_keeps_server_owned_values(): void
+	{
+		$reserved = $this->call(HttpMethod::Post, '/account/user/plugin/reserve', $this->options([
+			'account_plugin_reserve_plugin_id' => self::PLUGIN_ID,
+			'account_plugin_reserve_plugin_name' => 'test-plugin',
+		]), $this->seed(...));
+		$body = $this->pluginBody();
+		$body['from_account_plugin_plugin_id'] = self::PLUGIN_ID;
+		$body['account_plugin_plugin_name'] = 'forged-name';
+		$body['account_plugin_state'] = PluginState::ENABLED;
+		$body['account_plugin_check_url'] = 'invalid-url';
+
+		$actual = $this->call(HttpMethod::Post, '/account/user/plugin/' . self::PLUGIN_ID, $this->options($body), null, $reserved);
+		$this->assertStatusOK($actual);
+		$this->assertValue('test-plugin', $actual->html->path()->collections("//input[@name='account_plugin_plugin_name']")->single());
+		$this->assertCount(1, $actual->html->path()->collections("//input[@name='account_plugin_state'][@value='reserved'][@checked]"));
+		$this->assertCount(1, $actual->html->path()->collections("//input[@name='plugin_category_test-category'][@checked]"));
 	}
 
 	#[DataProvider('provider_routes')]

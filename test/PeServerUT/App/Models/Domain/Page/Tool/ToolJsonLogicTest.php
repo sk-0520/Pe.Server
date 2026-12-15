@@ -57,7 +57,7 @@ class ToolJsonLogicTest extends TestClass
 		$this->assertSame($expected, $logic->getModel()->result);
 		$this->assertTrue($logic->getModel()->hasResult);
 		$this->assertSame($expected, $logic->getViewData()->values['tool_json_result']);
-		$this->assertTrue($logic->getViewData()->values['has_result']);
+		$this->assertArrayNotHasKey('has_result', $logic->getViewData()->values);
 	}
 
 	public function test_encode_failure_does_not_set_result(): void
@@ -67,7 +67,7 @@ class ToolJsonLogicTest extends TestClass
 
 		$this->assertFalse($logic->run(LogicCallMode::Submit));
 		$this->assertFalse($logic->getModel()->hasResult);
-		$this->assertFalse($logic->getViewData()->values['has_result']);
+		$this->assertArrayNotHasKey('has_result', $logic->getViewData()->values);
 		$this->assertSame(['Maximum stack depth exceeded'], $logic->getViewData()->errors['tool_json_input']);
 	}
 }

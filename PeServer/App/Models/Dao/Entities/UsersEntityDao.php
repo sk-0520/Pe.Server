@@ -113,7 +113,7 @@ class UsersEntityDao extends DaoBase
 	}
 
 	/**
-	 * @template TFieldArray of array{name:string,website:string}
+	 * @template TFieldArray of array{name:string,website:string,description:string}
 	 * @param string $userId
 	 * @return DatabaseRowResult
 	 * @phpstan-return DatabaseRowResult<TFieldArray>

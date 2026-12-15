@@ -14,6 +14,7 @@ use PeServer\Core\Mvc\Logic\LogicBase;
 use PeServer\Core\Mvc\Logic\LogicCallMode;
 use PeServer\Core\Mvc\Logic\LogicFactory;
 use PeServer\Core\Mvc\Logic\LogicParameter;
+use PeServer\Core\Mvc\RequestModel\ModelMapping;
 use PeServer\Core\Mvc\RequestModel\RequestParser;
 use PeServer\Core\Mvc\RequestModel\Validation\Max;
 use PeServer\Core\Mvc\RequestModel\Validation\Min;
@@ -120,6 +121,16 @@ class LogicBaseTest extends TestClass
 
 		$this->assertTrue($logic->run(LogicCallMode::Submit));
 		$this->assertSame(['count' => 42], $logic->getViewData()->values);
+	}
+
+	public function test_ignored_model_values_are_not_exposed_in_view_values(): void
+	{
+		$logic = new LocalPlainLogic($this->createParameter(), LocalIgnoredViewModel::class, [LogicCallMode::Submit]);
+		$this->assertTrue($logic->run(LogicCallMode::Initialize));
+
+		$parameter = $logic->getViewData();
+		$this->assertSame(['input' => 'visible'], $parameter->values);
+		$this->assertSame('internal', $parameter->model->internal);
 	}
 
 	public function test_configured_validation_stops_before_validation_and_execution(): void
@@ -264,6 +275,13 @@ class LogicBaseTest extends TestClass
 		$this->assertTrue($logic->run(LogicCallMode::Submit));
 		$this->assertSame('factory', $logic->model()->name);
 	}
+}
+
+class LocalIgnoredViewModel
+{
+	public string $input = 'visible';
+	#[ModelMapping(ignore: true)]
+	public string $internal = 'internal';
 }
 
 class LocalRequestModel

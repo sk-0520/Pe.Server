@@ -14,12 +14,14 @@ use PeServer\App\Models\Domain\PluginState;
 use PeServer\App\Models\Domain\UserLevel;
 use PeServer\App\Models\Domain\UserState;
 use PeServer\Core\Cryptography;
+use PeServer\Core\Http\HttpHeader;
 use PeServer\Core\Http\HttpMethod;
 use PeServer\Core\Http\HttpStatus;
 use PeServer\Core\Text;
 use PeServer\Core\Html\HtmlTagElement;
 use PeServer\Core\Throws\HttpStatusException;
 use PeServer\Core\Throws\KeyNotFoundException;
+use PeServerTest\ItActual;
 use PeServerTest\ItBody;
 use PeServerTest\ItControllerClass;
 use PeServerTest\ItLoginTrait;
@@ -34,6 +36,15 @@ class AccountControllerTest extends ItControllerClass
 {
 	use ItUseDatabaseTrait;
 	use ItLoginTrait;
+
+	private function assertLoginInputsEmpty(ItActual $actual): void
+	{
+		foreach (['account_login_login_id', 'account_login_password'] as $name) {
+			$this->assertCount(1, $actual->html->path()->collections(
+				"//form[contains(@class,'page-account-login')]//input[@name='$name'][not(@value) or @value='']"
+			));
+		}
+	}
 
 	public static function provider_it_notLogin()
 	{
@@ -69,6 +80,18 @@ class AccountControllerTest extends ItControllerClass
 				"//*[@id='content']/form[1][@action='/account/login']//*[contains(@class,'input')]//dt[text()='パスワード']/following-sibling::dd[1]"
 			)->single()
 		);
+	}
+
+	public function test_login_get_ignores_input()
+	{
+		$options = new ItOptions(body: ItBody::form([
+			'account_login_login_id' => 'login-id',
+			'account_login_password' => 'password',
+		]));
+		$actual = $this->call(HttpMethod::Get, '/account/login', $options);
+
+		$this->assertStatusOK($actual);
+		$this->assertLoginInputsEmpty($actual);
 	}
 
 	public function test_login_get_login()
@@ -120,6 +143,8 @@ class AccountControllerTest extends ItControllerClass
 			['', ''],
 			['login-id', ''],
 			['', 'password'],
+			[" \t", 'password'],
+			['login-id', " \t"],
 		];
 	}
 
@@ -139,6 +164,7 @@ class AccountControllerTest extends ItControllerClass
 		$this->assertTitle('ログイン', $actual);
 
 		$this->assertVisibleCommonError(['ログインID/パスワードが正しくありません'], $actual);
+		$this->assertLoginInputsEmpty($actual);
 
 		$this->assertTextNode(
 			'',
@@ -177,6 +203,7 @@ class AccountControllerTest extends ItControllerClass
 		$this->assertTitle('ログイン', $actual);
 
 		$this->assertVisibleCommonError(['ログインID/パスワードが正しくありません'], $actual);
+		$this->assertLoginInputsEmpty($actual);
 
 		$this->assertTextNode(
 			'',
@@ -242,6 +269,37 @@ class AccountControllerTest extends ItControllerClass
 		];
 	}
 
+	public function test_login_post_invalid_model_requires_anonymous_session()
+	{
+		$header = new HttpHeader();
+		$header->setValue('Content-Type', 'application/json');
+		$options = new ItOptions(
+			httpHeader: $header,
+			body: ItBody::json(['account_login_password' => ['invalid']]),
+		);
+
+		$this->expectException(HttpStatusException::class);
+		$this->call(HttpMethod::Post, '/account/login', $options);
+	}
+
+	public function test_login_post_invalid_model_does_not_redisplay_input()
+	{
+		$header = new HttpHeader();
+		$header->setValue('Content-Type', 'application/json');
+		$options = new ItOptions(
+			stores: ItMockStores::anonymous(login: true),
+			httpHeader: $header,
+			body: ItBody::json([
+				'account_login_login_id' => 'login-id',
+				'account_login_password' => ['invalid'],
+			]),
+		);
+
+		$actual = $this->call(HttpMethod::Post, '/account/login', $options);
+		$this->assertStatusOK($actual);
+		$this->assertLoginInputsEmpty($actual);
+	}
+
 	#[DataProvider('provider_login_paths')]
 	public function test_login_post_success(string $path)
 	{
@@ -266,6 +324,26 @@ class AccountControllerTest extends ItControllerClass
 		$auditResult = $this->getMaybeLatestAuditLog($context);
 		$this->assertSame(ItMockStores::SESSION_ACCOUNT_USER_ID, $auditResult->fields['user_id']);
 		$this->assertSame(AuditLog::LOGIN_SUCCESS, $auditResult->fields['event']);
+	}
+
+	public function test_login_post_trims_credentials()
+	{
+		$options = new ItOptions(
+			stores: ItMockStores::anonymous(login: true),
+			body: ItBody::form([
+				'account_login_login_id' => '  ' . ItMockStores::SESSION_ACCOUNT_LOGIN_ID . '  ',
+				'account_login_password' => " \tpassword \t",
+			]),
+		);
+		$actual = $this->call(HttpMethod::Post, '/account/login', $options, function (ItSetup $setup) {
+			$usersEntityDao = new UsersEntityDao($setup->databaseContext);
+			$userAuthenticationsEntityDao = new UserAuthenticationsEntityDao($setup->databaseContext);
+
+			$usersEntityDao->insertUser(ItMockStores::SESSION_ACCOUNT_USER_ID, ItMockStores::SESSION_ACCOUNT_LOGIN_ID, UserLevel::USER, UserState::ENABLED, ItMockStores::SESSION_ACCOUNT_NAME, ItMockStores::SESSION_ACCOUNT_EMAIL, ItMockStores::SESSION_ACCOUNT_MARKER, ItMockStores::SESSION_ACCOUNT_WEBSITE, ItMockStores::SESSION_ACCOUNT_DESCRIPTION, ItMockStores::SESSION_ACCOUNT_NOTE);
+			$userAuthenticationsEntityDao->insertUserAuthentication(ItMockStores::SESSION_ACCOUNT_USER_ID, Cryptography::hashPassword('password'));
+		});
+
+		$this->assertRedirectPath(HttpStatus::Found, '/account', null, $actual);
 	}
 
 	#[DataProvider('provider_login_paths')]
