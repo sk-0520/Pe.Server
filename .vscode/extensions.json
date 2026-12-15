@@ -1,9 +1,0 @@
-{
-	"recommendations": [
-		"editorconfig.editorconfig",
-		"sibiraj-s.vscode-scss-formatter",
-		"santacodes.santacodes-region-viewer",
-		"github.vscode-github-actions",
-		"biomejs.biome"
-	]
-}

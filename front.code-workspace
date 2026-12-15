@@ -1,0 +1,60 @@
+{
+	"folders": [
+		{
+			"path": "."
+		}
+	],
+	"settings": {
+		"workbench.colorCustomizations": {
+			"activityBar.foreground": "#ffffff",
+			"activityBar.background": "#7bb377",
+			"activityBar.activeBorder": "#ffffff",
+			"activityBar.inactiveForeground": "#fff",
+			"activityBar.activeFocusBorder": "#f00",
+			"activityBar.activeBackground": "#000",
+			"titleBar.activeForeground": "#ffffff",
+			"titleBar.activeBackground": "#7bb377",
+			"titleBar.inactiveForeground": "#ffffff",
+			"titleBar.inactiveBackground": "#7bb377",
+			"statusBar.foreground": "#ffffff",
+			"statusBar.background": "#7bb377",
+		},
+		"html.format.indentInnerHtml": true,
+		"html.format.wrapLineLength": 0,
+		"[javascript]": {
+			"editor.defaultFormatter": "biomejs.biome"
+		},
+		"[javascriptreact]": {
+			"editor.defaultFormatter": "biomejs.biome"
+		},
+		"[typescript]": {
+			"editor.defaultFormatter": "biomejs.biome"
+		},
+		"[typescriptreact]": {
+			"editor.defaultFormatter": "biomejs.biome"
+		},
+		"[json]": {
+			"editor.quickSuggestions": {
+				"strings": true
+			},
+			"editor.suggest.insertMode": "replace",
+			"editor.defaultFormatter": "vscode.json-language-features"
+		},
+		"[jsonc]": {
+			"editor.quickSuggestions": {
+				"strings": true
+			},
+			"editor.suggest.insertMode": "replace",
+			"editor.defaultFormatter": "vscode.json-language-features"
+		},
+	},
+	"extensions": {
+		"recommendations": [
+			"sibiraj-s.vscode-scss-formatter",
+			"santacodes.santacodes-region-viewer",
+			"github.vscode-github-actions",
+			"biomejs.biome",
+			"editorconfig.editorconfig"
+		]
+	}
+}
