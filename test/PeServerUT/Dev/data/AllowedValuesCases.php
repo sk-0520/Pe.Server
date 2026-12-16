@@ -6,7 +6,7 @@ namespace PeServerUT\Dev\Data;
 
 use PeServer\App\Models\Domain\Page\PageLogicBase;
 use PeServer\App\Models\Domain\Page\Tool\ToolBase64Model;
-use PeServer\Core\Mvc\RequestModel\Validation\AllowedValues;
+use PeServer\Core\Mvc\DataModel\Validation\AllowedValues;
 
 class AllowedValuesCases
 {

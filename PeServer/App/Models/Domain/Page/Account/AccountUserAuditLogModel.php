@@ -6,7 +6,7 @@ namespace PeServer\App\Models\Domain\Page\Account;
 
 use PeServer\Core\Database\DatabaseTableResult;
 use PeServer\Core\Mvc\Pagination;
-use PeServer\Core\Mvc\RequestModel\ModelMapping;
+use PeServer\Core\Mvc\DataModel\ModelMapping;
 use PeServer\Core\Serialization\Converter\TrimStringConverter;
 
 class AccountUserAuditLogModel

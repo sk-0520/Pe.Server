@@ -14,11 +14,11 @@ use PeServer\Core\Mvc\Logic\LogicBase;
 use PeServer\Core\Mvc\Logic\LogicCallMode;
 use PeServer\Core\Mvc\Logic\LogicFactory;
 use PeServer\Core\Mvc\Logic\LogicParameter;
-use PeServer\Core\Mvc\RequestModel\ModelMapping;
-use PeServer\Core\Mvc\RequestModel\RequestParser;
-use PeServer\Core\Mvc\RequestModel\Validation\Max;
-use PeServer\Core\Mvc\RequestModel\Validation\Min;
-use PeServer\Core\Mvc\RequestModel\Validation\Required;
+use PeServer\Core\Mvc\DataModel\ModelMapping;
+use PeServer\Core\Mvc\DataModel\RequestParser;
+use PeServer\Core\Mvc\DataModel\Validation\Max;
+use PeServer\Core\Mvc\DataModel\Validation\Min;
+use PeServer\Core\Mvc\DataModel\Validation\Required;
 use PeServer\Core\Store\SpecialStore;
 use PeServer\Core\Store\Stores;
 use PeServer\Core\Throws\InvalidOperationException;
@@ -271,6 +271,7 @@ class LogicBaseTest extends TestClass
 		$container->registerValue($parameter->environment, Environment::class);
 		$container->registerValue($this->createStub(ILogProvider::class), ILogProvider::class);
 
+		/** @var LocalPlainLogic */
 		$logic = (new LogicFactory($container))->createLogic(LocalFactoryModelLogic::class);
 		$this->assertTrue($logic->run(LogicCallMode::Submit));
 		$this->assertSame('factory', $logic->model()->name);

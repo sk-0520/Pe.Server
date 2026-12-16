@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace PeServer\App\Models\Domain\Page\Tool;
 
-use PeServer\Core\Mvc\RequestModel\ModelMapping;
-use PeServer\Core\Mvc\RequestModel\Validation\AllowedValues;
-use PeServer\Core\Mvc\RequestModel\Validation\Required;
+use PeServer\Core\Mvc\DataModel\ModelMapping;
+use PeServer\Core\Mvc\DataModel\Validation\AllowedValues;
+use PeServer\Core\Mvc\DataModel\Validation\Required;
 use PeServer\Core\Serialization\Converter\TrimStringConverter;
 
 class ToolJsonModel

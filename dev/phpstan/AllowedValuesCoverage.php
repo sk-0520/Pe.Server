@@ -16,7 +16,7 @@ use PHPStan\Rules\RuleErrorBuilder;
 use PHPStan\Type\NullType;
 use PHPStan\Type\Type;
 use PHPStan\Type\TypeCombinator;
-use PeServer\Core\Mvc\RequestModel\Validation\AllowedValues;
+use PeServer\Core\Mvc\DataModel\Validation\AllowedValues;
 
 class AllowedValuesCoverage
 {
@@ -84,7 +84,7 @@ class AllowedValuesCoverage
 	/** @return list<IdentifierRuleError> */
 	public function checkAssignment(Expr $subject, Type $valueType, Scope $scope): array
 	{
-		return $this->checkSubject($subject, $scope, fn (ExtendedPropertyReflection $property): array => $this->checkPropertyAssignment($property, $valueType));
+		return $this->checkSubject($subject, $scope, fn(ExtendedPropertyReflection $property): array => $this->checkPropertyAssignment($property, $valueType));
 	}
 
 	/** @return list<IdentifierRuleError> */
