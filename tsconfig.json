@@ -18,6 +18,7 @@
 		"target": "es2025",
 		"isolatedModules": true,
 		"moduleResolution": "bundler",
+		"jsx": "react-jsx",
 		"types": [
 			"node",
 			"jest"
