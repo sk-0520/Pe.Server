@@ -9,6 +9,7 @@ use PeServer\Core\Environment;
 use PeServer\Core\Mvc\Template\Node\Html\Attribute\Value\Bcp47;
 use PeServer\Core\Mvc\Template\Node\Html\CssSourceNode;
 use PeServer\Core\Mvc\Template\Node\Html\ScriptSourceNodeBase;
+use PeServer\Core\Text;
 use PeServer\Core\Mvc\Template\Node\INode;
 use PeServer\Core\Mvc\Template\TemplateParameter;
 
@@ -24,8 +25,8 @@ readonly class SpaDefaultPageProps extends DefaultPageProps
 		INode|null $customTailNode = null,
 		ScriptSourceNodeBase|null $customScriptCode = null,
 		CssSourceNode|null $customStyleCode = null,
-		string|null $defaultStylePath = null,
-		string|null $defaultScriptPath = null,
+		//string|null $defaultStylePath = null,
+		//string|null $defaultScriptPath = null,
 		INode|null $children = null,
 	) {
 		parent::__construct(
@@ -36,8 +37,8 @@ readonly class SpaDefaultPageProps extends DefaultPageProps
 			customTailNode: $customTailNode,
 			customScriptCode: $customScriptCode,
 			customStyleCode: $customStyleCode,
-			defaultStylePath: $defaultStylePath,
-			defaultScriptPath: $defaultScriptPath,
+			defaultStylePath: Text::EMPTY,
+			defaultScriptPath: Text::EMPTY,
 			children: $children,
 		);
 	}

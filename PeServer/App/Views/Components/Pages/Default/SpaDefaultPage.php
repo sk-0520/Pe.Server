@@ -66,7 +66,11 @@ class SpaDefaultPage extends DefaultPage
 							content: 'width=device-width, initial-scale=1.0',
 						)),
 						$this->context->builder->title(
-							new HtmlGlobalAttributes(),
+							new HtmlGlobalAttributes(
+								data: new DataAttributes([
+									'title' => $this->props->title ?? Text::EMPTY
+								])
+							),
 							new TextNode(
 								Text::isNullOrEmpty($this->props->title)
 									? 'Peサーバー'
@@ -87,12 +91,12 @@ class SpaDefaultPage extends DefaultPage
 							),
 							$this->context
 						),
-						new Asset(
-							new AssetProps(
-								file: $this->props->defaultStylePath ?? "/styles/style.css",
-							),
-							$this->context
-						),
+						// new Asset(
+						// 	new AssetProps(
+						// 		file: $this->props->defaultStylePath ?? "/styles/style.css",
+						// 	),
+						// 	$this->context
+						// ),
 						$this->props->customStyleCode,
 					]),
 				),
@@ -293,12 +297,12 @@ class SpaDefaultPage extends DefaultPage
 						// 	)
 						// ),
 						//---
-						new Asset(
-							new AssetProps(
-								file: $this->props->defaultScriptPath ?? "/scripts/script.js",
-							),
-							$this->context
-						),
+						// new Asset(
+						// 	new AssetProps(
+						// 		file: $this->props->defaultScriptPath ?? "/scripts/script.js",
+						// 	),
+						// 	$this->context
+						// ),
 						$this->props->customScriptCode !== null
 							? $this->context->builder->script(new HTMLScriptAttributes(), $this->props->customScriptCode)
 							: null,
