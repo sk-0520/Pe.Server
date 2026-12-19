@@ -36,11 +36,12 @@ use PeServer\Core\Mvc\Template\Node\TextNode;
 use PeServer\Core\Text;
 
 /**
- * @extends HtmlComponentBase<\PeServer\App\Views\Components\Pages\Default\DefaultPageProps>
+ * @template TProps of \PeServer\App\Views\Components\Pages\Default\DefaultPageProps
+ * @extends HtmlComponentBase<TProps>
  */
 class DefaultPage extends HtmlComponentBase
 {
-	/** @template-use HtmlComponentTrait<\PeServer\App\Views\Components\Pages\Default\DefaultPageProps> */
+	/** @template-use HtmlComponentTrait<TProps> */
 	use HtmlComponentTrait;
 
 	#[Override]

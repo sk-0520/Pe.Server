@@ -1,4 +1,5 @@
 import path from "node:path";
+import fs from "node:fs";
 import { defineConfig } from "@rspack/cli";
 import { rspack } from "@rspack/core";
 
@@ -49,6 +50,12 @@ export default defineConfig({
 			inputDirectory,
 			"./scripts/entry/management_version.ts",
 		),
+		// SPA用スクリプト
+		// TODO: 移植完了時に自動列挙する
+		"scripts/entry/tool/ToolJsonPage": path.join(
+			inputDirectory,
+			"./scripts/entry/tool/ToolJsonPage.ts",
+		),
 		// 共通スタイル
 		"styles/style": path.join(inputDirectory, "./styles/style.scss"),
 	},
@@ -90,13 +97,13 @@ export default defineConfig({
 	//   },
 
 	resolve: {
-		extensions: ["...", ".ts"],
+		extensions: ["...", ".ts", ".tsx"],
 	},
 
 	module: {
 		rules: [
 			{
-				test: /\.ts$/,
+				test: /\.(ts|tsx)$/,
 				exclude: [/node_modules/],
 				loader: "builtin:swc-loader",
 				options: {
