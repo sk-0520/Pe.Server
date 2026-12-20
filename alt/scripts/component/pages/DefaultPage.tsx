@@ -1,13 +1,15 @@
 import { Box, Typography } from "@mui/material";
+import { Footer } from "../default/Footer";
 import { Component, ReactNode } from "react";
+import { JSX } from "react/jsx-runtime";
 import { Title } from "../default/Title";
 import { Navigator } from "../default/Navigator";
 
 export interface DefaultPageProps {
-	children?: ReactNode;
+	readonly children?: ReactNode;
 }
 
-const DefaultPage = (props: DefaultPageProps) => {
+export function DefaultPage(props: DefaultPageProps): JSX.Element {
 	const { children } = props;
 
 	const rawTitleElement = document.getElementsByTagName("title");
@@ -19,12 +21,10 @@ const DefaultPage = (props: DefaultPageProps) => {
 	return (
 		<Box>
 			<Title title={title} />
-			<Navigator />
-			<>
 			{children}
-			</>
+			<Navigator />
+			<Footer />
 		</Box>
 	);
 };
 
-export default DefaultPage;

@@ -1,6 +1,7 @@
-import DefaultPage from "../DefaultPage";
+import { JSX } from "react/jsx-runtime";
+import { DefaultPage } from "../DefaultPage";
 
-const ToolJsonPage = () => {
+export function ToolJsonPage(): JSX.Element {
 	return (
 		<DefaultPage>
 			Tool JSON Page
@@ -8,4 +9,3 @@ const ToolJsonPage = () => {
 	);
 };
 
-export default ToolJsonPage;
