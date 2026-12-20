@@ -6,10 +6,10 @@ export interface ClientSize {
 }
 
 export function useClientSize(): ClientSize {
-	const [clientSize, setClientSize] = useState({
+	const [clientSize, setClientSize] = useState<ClientSize>(() => ({
 		width: 1024,
 		height: 800,
-	});
+	}));
 
 	useEffect(() => {
 		const resize = (): void => {

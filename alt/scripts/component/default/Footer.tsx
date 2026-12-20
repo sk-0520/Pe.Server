@@ -1,15 +1,76 @@
-import { Box, List, ListItemButton, ListItemText } from "@mui/material";
-import { JSX } from "react/jsx-runtime";
+import {
+	Box,
+	List,
+	ListItem,
+	ListItemButton,
+	ListItemText,
+} from "@mui/material";
+import type { JSX } from "react/jsx-runtime";
 
-export function Footer(): JSX.Element {
-	return <Box component="footer">
-		<List>
-			<ListItemButton href="/">
-				<ListItemText>トップ</ListItemText>
-			</ListItemButton>
-			<ListItemButton href="/about">
-				<ListItemText>このサイトについて</ListItemText>
-			</ListItemButton>
-		</List>
-	</Box>;
+export interface FooterProps {
+	readonly isMobile: boolean;
+}
+
+export function Footer(props: FooterProps): JSX.Element {
+	const { isMobile } = props;
+
+	return (
+		<Box
+			component="footer"
+			sx={{
+				position: "fixed",
+				bottom: 0,
+				left: 0,
+				right: 0,
+				height: "30px",
+				display: "flex",
+				justifyContent: "center",
+				backgroundColor: "#ccc",
+				color: "#111",
+				boxShadow: isMobile ? "none" : "0 0 4px 2px #ccc",
+				zIndex: 1100,
+			}}
+		>
+			<List
+				component="ul"
+				disablePadding
+				sx={{
+					display: "flex",
+					height: "100%",
+					margin: 0,
+					padding: 0,
+					listStyle: "none",
+				}}
+			>
+				<ListItem disablePadding sx={{ height: "100%" }}>
+					<ListItemButton
+						component="a"
+						href="/"
+						sx={{
+							height: "100%",
+							padding: "0 16px",
+							color: "inherit",
+							textDecoration: "none",
+						}}
+					>
+						<ListItemText primary="トップページ" />
+					</ListItemButton>
+				</ListItem>
+				<ListItem disablePadding sx={{ height: "100%" }}>
+					<ListItemButton
+						component="a"
+						href="/about"
+						sx={{
+							height: "100%",
+							padding: "0 16px",
+							color: "inherit",
+							textDecoration: "none",
+						}}
+					>
+						<ListItemText primary="このサイトについて" />
+					</ListItemButton>
+				</ListItem>
+			</List>
+		</Box>
+	);
 }

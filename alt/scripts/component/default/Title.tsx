@@ -1,13 +1,41 @@
-import { JSX } from "react/jsx-runtime";
 import { Typography } from "@mui/material";
+import type { JSX } from "react/jsx-runtime";
 
 export interface TitleProps {
 	readonly title: string | undefined;
+	readonly isMobile: boolean;
 }
 
 export function Title(props: TitleProps): JSX.Element {
-	const { title } = props;
+	const { title, isMobile } = props;
 	const titleText = title ?? "トップ";
 
-	return <Typography variant="h1" id="page-title">{titleText}</Typography>
+	return (
+		<Typography
+			component="h1"
+			variant="h1"
+			id="page-title"
+			sx={{
+				position: isMobile ? "relative" : "absolute",
+				top: 0,
+				left: 0,
+				width: isMobile ? "calc(100% - 40px)" : "100%",
+				height: isMobile ? "40px" : "60px",
+				boxSizing: "border-box",
+				margin: 0,
+				paddingLeft: isMobile ? 0 : "16px",
+				backgroundColor: isMobile ? "#ddd" : "#ccc",
+				boxShadow: isMobile ? "none" : "0 0 4px 2px #ccc",
+				fontSize: "16pt",
+				fontWeight: 700,
+				lineHeight: isMobile ? "40px" : "60px",
+				textAlign: isMobile ? "center" : "left",
+				textOverflow: "ellipsis",
+				whiteSpace: "nowrap",
+				overflow: "hidden",
+			}}
+		>
+			{titleText}
+		</Typography>
+	);
 }
