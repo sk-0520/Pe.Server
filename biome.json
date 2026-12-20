@@ -28,7 +28,7 @@
 		}
 	},
 	"files": {
-		"includes": ["alt/**/*.ts"]
+		"includes": ["alt/**/*.ts", "alt/**/*.tsx"]
 	},
 	"formatter": {
 		"useEditorconfig": true
