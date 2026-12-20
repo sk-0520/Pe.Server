@@ -33,6 +33,7 @@ use PeServer\Core\Mvc\Template\Node\Html\JavaScriptSourceNode;
 use PeServer\Core\Mvc\Template\Node\INode;
 use PeServer\Core\Mvc\Template\Node\NoneNode;
 use PeServer\Core\Mvc\Template\Node\TextNode;
+use PeServer\Core\Serialization\JsonSerializer;
 use PeServer\Core\Text;
 
 /**
@@ -47,8 +48,14 @@ class SpaDefaultPage extends DefaultPage
 	#[Override]
 	protected function getNode(): INode
 	{
-		// /** @var SessionAccount|null $account */
-		// $account = $this->context->stores->session->getOr('account', null);
+		/** @var SessionAccount|null $account */
+		$account = $this->context->stores->session->getOr('account', null);
+
+		$jsonAccount = null;
+		if ($account) {
+			$json = new JsonSerializer();
+			$jsonAccount = $json->save($account);
+		}
 
 		return $this->context->builder->html(
 			new HTMLHtmlAttributes(
@@ -65,6 +72,11 @@ class SpaDefaultPage extends DefaultPage
 							name: 'viewport',
 							content: 'width=device-width, initial-scale=1.0',
 						)),
+						$jsonAccount ? $this->context->builder->meta(new HTMLMetaAttributes(
+							id: 'app-account',
+							name: 'x-app-account',
+							content: $jsonAccount->toString(),
+						)) : null,
 						$this->context->builder->title(
 							new HtmlGlobalAttributes(
 								data: new DataAttributes([

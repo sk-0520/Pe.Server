@@ -10,24 +10,21 @@ import {
 } from "@mui/material";
 import { useEffect, useState } from "react";
 import type { JSX } from "react/jsx-runtime";
+import { useSessionAccount } from "../../hooks/useSessionAccount";
 
-const links = [
-	{ href: "/", label: "トップ" },
-	{ href: "/management/setup", label: "セットアップ" },
-	{ href: "/account/user", label: "ユーザー情報" },
-	{ href: "/management", label: "管理" },
-	{ href: "/account/logout", label: "ログアウト" },
-	{ href: "/account/login", label: "ログイン" },
-	{ href: "/account/signup", label: "ユーザー登録" },
-] as const;
+interface NavigatorLink {
+	readonly href: string;
+	readonly label: string;
+}
 
 interface NavigatorLinksProps {
 	readonly horizontal: boolean;
+	readonly links: readonly NavigatorLink[];
 	readonly onNavigate?: () => void;
 }
 
 function NavigatorLinks(props: NavigatorLinksProps): JSX.Element {
-	const { horizontal, onNavigate } = props;
+	const { horizontal, links, onNavigate } = props;
 
 	return (
 		<List
@@ -83,6 +80,24 @@ export interface NavigatorProps {
 export function Navigator(props: NavigatorProps): JSX.Element {
 	const { isMobile } = props;
 	const [isOpen, setIsOpen] = useState(false);
+	const account = useSessionAccount();
+	const links: NavigatorLink[] = [{ href: "/", label: "トップ" }];
+	if (account === null) {
+		links.push(
+			{ href: "/account/login", label: "ログイン" },
+			{ href: "/account/signup", label: "ユーザー登録" },
+		);
+	} else {
+		links.push(
+			account.level === "setup"
+				? { href: "/management/setup", label: "セットアップ" }
+				: { href: "/account/user", label: "ユーザー情報" },
+		);
+		if (account.level === "administrator") {
+			links.push({ href: "/management", label: "管理" });
+		}
+		links.push({ href: "/account/logout", label: "ログアウト" });
+	}
 
 	useEffect(() => {
 		if (!isMobile) {
@@ -148,6 +163,7 @@ export function Navigator(props: NavigatorProps): JSX.Element {
 					>
 						<NavigatorLinks
 							horizontal={false}
+							links={links}
 							onNavigate={() => setIsOpen(false)}
 						/>
 					</Box>
@@ -168,7 +184,7 @@ export function Navigator(props: NavigatorProps): JSX.Element {
 				paddingRight: "32px",
 			}}
 		>
-			<NavigatorLinks horizontal />
+			<NavigatorLinks horizontal links={links} />
 		</Box>
 	);
 }
