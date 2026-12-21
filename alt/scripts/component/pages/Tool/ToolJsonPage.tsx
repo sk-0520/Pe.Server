@@ -60,9 +60,7 @@ export function ToolJsonPage(): JSX.Element {
 
 	return (
 		<DefaultPage>
-			<Alert severity="info">
-				本処理はクライアント完結。
-			</Alert>
+			<Alert severity="info">本処理はクライアント完結。</Alert>
 
 			<Stack spacing={2}>
 				<Box component="form" onSubmit={handleSubmit} noValidate>
@@ -71,12 +69,11 @@ export function ToolJsonPage(): JSX.Element {
 							<FormLabel id="tool-json-input-label">
 								input
 							</FormLabel>
-								<DefaultEditor
-									language="json"
-									value={input}
-									onChange={(value) => setInput(value ?? "")}
-
-								/>
+							<DefaultEditor
+								language="json"
+								value={input}
+								onChange={(value) => setInput(value ?? "")}
+							/>
 							{inputError && (
 								<FormHelperText role="alert">
 									{inputError}
@@ -130,22 +127,15 @@ export function ToolJsonPage(): JSX.Element {
 							</Typography>
 							<CopyButton content={result} />
 						</Stack>
-							<DefaultEditor
-								height="320px"
-								language="json"
-								value={result}
-								options={{
-									ariaLabel: "結果",
-									readOnly: true,
-									domReadOnly: true,
-								}}
-							/>
-						{copyMessage && (
-							<Alert severity="success">{copyMessage}</Alert>
-						)}
-						{copyError && (
-							<Alert severity="error">{copyError}</Alert>
-						)}
+						<DefaultEditor
+							language="json"
+							value={result}
+							options={{
+								ariaLabel: "結果",
+								readOnly: true,
+								domReadOnly: true,
+							}}
+						/>
 					</Stack>
 				)}
 			</Stack>

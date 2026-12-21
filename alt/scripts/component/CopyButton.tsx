@@ -1,25 +1,33 @@
-import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import { Button } from "@mui/material";
+import type { ReactNode } from "react";
 import type { JSX } from "react/jsx-runtime";
 
 export interface CopyButtonProps {
 	readonly content: string | (() => string);
-	readonly children?: JSX.Element | string;
+	readonly withoutIcon?: boolean;
+	readonly children?: ReactNode;
+}
+
+async function copy(content: CopyButtonProps["content"]): Promise<void> {
+	const text = typeof content === "function" ? content() : content;
+
+	return navigator.clipboard.writeText(text);
 }
 
 export function CopyButton(props: CopyButtonProps): JSX.Element {
+	const { content, withoutIcon, children } = props;
 	return (
 		<Button
-		type="button"
+			type="button"
+			aria-label="コピー"
+			sx={{ gap: 1 }}
 			onClick={async () => {
-				const text = typeof props.content === "function" ? props.content() : props.content;
-
-				await navigator.clipboard.writeText(
-					text
-				);
+				await copy(content);
 			}}
 		>
-			{props.children ?? <ContentCopyIcon />}
+			{!withoutIcon && <ContentCopyIcon />}
+			{children}
 		</Button>
 	);
 }

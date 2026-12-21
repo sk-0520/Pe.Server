@@ -24,7 +24,7 @@ export function DefaultEditor(props: DefaultEditorProps): JSX.Element {
 			}}
 		>
 			<Editor
-				height="320px"
+				height="20vh"
 				loading="エディターを読み込み中..."
 				{...editorProps}
 				options={{
