@@ -79,6 +79,7 @@
 		"@emotion/react": "^11.14.0",
 		"@emotion/styled": "^11.14.1",
 		"@monaco-editor/react": "4.8.0-rc.3",
+		"@mui/icons-material": "^9.6.0",
 		"@mui/material": "^9.6.0",
 		"monaco-editor": "0.54.0",
 		"react": "^19.3.1",

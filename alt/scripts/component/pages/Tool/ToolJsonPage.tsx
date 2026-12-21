@@ -1,4 +1,4 @@
-import Editor, { loader } from "@monaco-editor/react";
+import { loader } from "@monaco-editor/react";
 import {
 	Alert,
 	Box,
@@ -12,9 +12,10 @@ import {
 	Stack,
 	Typography,
 } from "@mui/material";
-import { type FormEvent, useState } from "react";
+import { type SubmitEvent, useState } from "react";
 import type { JSX } from "react/jsx-runtime";
-import { copyText } from "../../../core/clipboard";
+import { CopyButton } from "../../CopyButton";
+import { DefaultEditor } from "../../DefaultEditor";
 import { DefaultPage } from "../DefaultPage";
 
 loader.config({
@@ -30,7 +31,7 @@ export function ToolJsonPage(): JSX.Element {
 	const [copyMessage, setCopyMessage] = useState("");
 	const [copyError, setCopyError] = useState("");
 
-	function submit(event: FormEvent<HTMLFormElement>): void {
+	function handleSubmit(event: SubmitEvent<HTMLFormElement>): void {
 		event.preventDefault();
 		setResult(null);
 		setCopyMessage("");
@@ -57,50 +58,25 @@ export function ToolJsonPage(): JSX.Element {
 		}
 	}
 
-	async function copyResult(): Promise<void> {
-		if (result === null) {
-			return;
-		}
-		setCopyMessage("");
-		setCopyError("");
-		try {
-			await copyText(result);
-			setCopyMessage("コピーしました");
-		} catch (error) {
-			setCopyError(
-				error instanceof Error ? error.message : "コピーに失敗しました",
-			);
-		}
-	}
-
 	return (
 		<DefaultPage>
+			<Alert severity="info">
+				本処理はクライアント完結。
+			</Alert>
+
 			<Stack spacing={2}>
-				<Typography>
-					JSON処理はブラウザー内で行います。入力内容はサーバーへ送信しません。
-				</Typography>
-				<Box component="form" onSubmit={submit} noValidate>
+				<Box component="form" onSubmit={handleSubmit} noValidate>
 					<Stack spacing={2}>
 						<FormControl error={Boolean(inputError)}>
 							<FormLabel id="tool-json-input-label">
 								input
 							</FormLabel>
-							<Box sx={{ border: 1, borderColor: "divider" }}>
-								<Editor
-									height="320px"
+								<DefaultEditor
 									language="json"
 									value={input}
 									onChange={(value) => setInput(value ?? "")}
-									loading="エディターを読み込み中..."
-									options={{
-										ariaLabel: "input",
-										automaticLayout: true,
-										minimap: { enabled: false },
-										scrollBeyondLastLine: false,
-										tabSize: 4,
-									}}
+
 								/>
-							</Box>
 							{inputError && (
 								<FormHelperText role="alert">
 									{inputError}
@@ -152,27 +128,18 @@ export function ToolJsonPage(): JSX.Element {
 							<Typography component="h2" variant="h6">
 								結果
 							</Typography>
-							<Button type="button" onClick={copyResult}>
-								コピー
-							</Button>
+							<CopyButton content={result} />
 						</Stack>
-						<Box sx={{ border: 1, borderColor: "divider" }}>
-							<Editor
+							<DefaultEditor
 								height="320px"
 								language="json"
 								value={result}
-								loading="エディターを読み込み中..."
 								options={{
 									ariaLabel: "結果",
-									automaticLayout: true,
-									minimap: { enabled: false },
-									scrollBeyondLastLine: false,
 									readOnly: true,
 									domReadOnly: true,
-									wordWrap: "on",
 								}}
 							/>
-						</Box>
 						{copyMessage && (
 							<Alert severity="success">{copyMessage}</Alert>
 						)}

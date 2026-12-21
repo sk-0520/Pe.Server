@@ -44,4 +44,13 @@ export const DefaultTheme = createTheme({
 		fontFamily:
 			'"Verdana", "Skia-Regular_Condensed", "Tahoma", "Meiryo UI", "メイリオ", Meiryo, "Osaka", YuGothic, "Yu Gothic", sans-serif',
 	},
+	components: {
+		MuiButton: {
+			styleOverrides: {
+				root: {
+					textTransform: "none",
+				},
+			},
+		},
+	},
 });
