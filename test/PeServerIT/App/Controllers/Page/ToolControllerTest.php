@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace PeServerIT\App\Controllers\Page;
 
 use PeServer\Core\Http\HttpMethod;
+use PeServer\Core\Http\HttpStatus;
+use PeServer\Core\Throws\HttpStatusException;
 use PeServerTest\ItActual;
 use PeServerTest\ItBody;
 use PeServerTest\ItControllerClass;
@@ -75,113 +77,32 @@ class ToolControllerTest extends ItControllerClass
 		$this->assertCount(0, $actual->html->path()->collections("//pre[@data-clipboard='block']"));
 	}
 
-	public function test_json_post(): void
-	{
-		$actual = $this->call(HttpMethod::Post, '/tool/json', new ItOptions(
-			body: ItBody::form([
-				'tool_json_input' => '{"ok":true}',
-				'tool_json_kind' => 'format',
-			])
-		));
-		$this->assertStatusOK($actual);
-		$this->assertTitle('ツール/Json', $actual);
-		$this->assertNodeTemplate($actual);
-		$this->assertCount(1, $actual->html->path()->collections("//input[@type='radio'][@name='tool_json_kind'][@value='format'][@checked]"));
-		$this->assertStringContainsString('"ok": true', $actual->html->path()->collections("//pre[@data-clipboard='block']")->single()->raw->textContent);
-	}
-
 	public function test_json_get(): void
 	{
 		$actual = $this->call(HttpMethod::Get, '/tool/json');
 		$this->assertStatusOK($actual);
 		$this->assertTitle('ツール/Json', $actual);
 		$this->assertNodeTemplate($actual);
-		$this->assertCount(1, $actual->html->path()->collections("//form[@action='/tool/json'][@method='post']"));
-		$this->assertCount(1, $actual->html->path()->collections("//textarea[@name='tool_json_input'][@required]"));
-		$this->assertCount(0, $actual->html->path()->collections("//input[@type='radio'][@name='tool_json_kind'][@checked]"));
-	}
-
-	public function test_json_minify(): void
-	{
-		$actual = $this->call(HttpMethod::Post, '/tool/json', new ItOptions(
-			body: ItBody::form([
-				'tool_json_input' => ' { "ok": true } ',
-				'tool_json_kind' => ' minify ',
-			])
-		));
-		$this->assertStatusOK($actual);
-		$this->assertValue('{ "ok": true }', $actual->html->path()->collections("//textarea[@name='tool_json_input']")->single());
-		$this->assertCount(1, $actual->html->path()->collections("//input[@type='radio'][@name='tool_json_kind'][@value='minify'][@checked]"));
-		$this->assertSame('{"ok":true}', $actual->html->path()->collections("//pre[@data-clipboard='block']")->single()->raw->textContent);
-	}
-
-	public function test_json_rejects_missing_kind(): void
-	{
-		$actual = $this->call(HttpMethod::Post, '/tool/json', new ItOptions(
-			body: ItBody::form(['tool_json_input' => '{"ok":true}'])
-		));
-		$this->assertStatusOK($actual);
-		$this->assertCount(1, $actual->html->path()->collections("//li[text()='未入力です']"));
+		$this->assertCount(1, $actual->html->path()->collections("//*[@id='main']"));
+		$this->assertCount(1, $actual->html->path()->collections("//script[contains(@src, '/scripts/entry/tool/ToolJsonPage.')]"));
+		$this->assertCount(1, $actual->html->path()->collections("//meta[@id='app-env'][@name='x-app-env'][@content]"));
+		$this->assertCount(0, $actual->html->path()->collections("//form[@action='/tool/json']"));
 		$this->assertCount(0, $actual->html->path()->collections("//pre[@data-clipboard='block']"));
 	}
 
-	public function test_json_rejects_empty_input(): void
+	public function test_json_post_is_not_routed(): void
 	{
-		$actual = $this->call(HttpMethod::Post, '/tool/json', new ItOptions(
-			body: ItBody::form([
-				'tool_json_input' => " \n ",
-				'tool_json_kind' => 'format',
-			])
-		));
-		$this->assertStatusOK($actual);
-		$this->assertValue('', $actual->html->path()->collections("//textarea[@name='tool_json_input']")->single());
-		$this->assertCount(1, $actual->html->path()->collections("//li[text()='未入力です']"));
-		$this->assertCount(0, $actual->html->path()->collections("//pre[@data-clipboard='block']"));
-	}
-
-	public function test_json_rejects_partial_kind_match(): void
-	{
-		$actual = $this->call(HttpMethod::Post, '/tool/json', new ItOptions(
-			body: ItBody::form([
-				'tool_json_input' => '{"ok":true}',
-				'tool_json_kind' => 'not-format',
-				'has_result' => 'true',
-			])
-		));
-		$this->assertStatusOK($actual);
-		$this->assertValue('{"ok":true}', $actual->html->path()->collections("//textarea[@name='tool_json_input']")->single());
-		$this->assertCount(1, $actual->html->path()->collections("//li[text()='入力可能な値を選択してください']"));
-		$this->assertCount(0, $actual->html->path()->collections("//pre[@data-clipboard='block']"));
-	}
-
-	public function test_json_invalid_input_preserves_form(): void
-	{
-		$actual = $this->call(HttpMethod::Post, '/tool/json', new ItOptions(
-			body: ItBody::form([
-				'tool_json_input' => 'not json',
-				'tool_json_kind' => 'format',
-				'has_result' => 'true',
-			])
-		));
-		$this->assertStatusOK($actual);
-		$this->assertValue('not json', $actual->html->path()->collections("//textarea[@name='tool_json_input']")->single());
-		$this->assertCount(1, $actual->html->path()->collections("//input[@type='radio'][@name='tool_json_kind'][@value='format'][@checked]"));
-		$this->assertCount(1, $actual->html->path()->collections("//ul[contains(@class,'value-error')]"));
-		$this->assertCount(0, $actual->html->path()->collections("//pre[@data-clipboard='block']"));
-	}
-
-	public function test_json_encode_depth_failure_is_reported(): void
-	{
-		$input = str_repeat('[', 513) . '0' . str_repeat(']', 513);
-		$actual = $this->call(HttpMethod::Post, '/tool/json', new ItOptions(
-			body: ItBody::form([
-				'tool_json_input' => $input,
-				'tool_json_kind' => 'minify',
-			])
-		));
-		$this->assertStatusOK($actual);
-		$this->assertCount(1, $actual->html->path()->collections("//ul[contains(@class,'value-error')]"));
-		$this->assertCount(0, $actual->html->path()->collections("//pre[@data-clipboard='block']"));
+		try {
+			$this->call(HttpMethod::Post, '/tool/json', new ItOptions(
+				body: ItBody::form([
+					'tool_json_input' => '{"ok":true}',
+					'tool_json_kind' => 'format',
+				])
+			));
+			$this->fail('JSON POST must not execute a backend action');
+		} catch (HttpStatusException $ex) {
+			$this->assertSame(HttpStatus::NotFound, $ex->status);
+		}
 	}
 
 	private function assertNodeTemplate(ItActual $actual): void

@@ -2,6 +2,7 @@ import { Box, CssBaseline } from "@mui/material";
 import { ThemeProvider } from "@mui/material/styles";
 import type { ReactNode } from "react";
 import type { JSX } from "react/jsx-runtime";
+import * as dom from "../../core/dom";
 import { isMobile } from "../../core/responsive";
 import { useClientSize } from "../../hooks/useClientSize";
 import { DefaultTheme } from "../../theme/DefaultTheme";
@@ -20,11 +21,20 @@ export function DefaultPage(props: DefaultPageProps): JSX.Element {
 	const mobile = isMobile(clientSize);
 
 	// スクリプト自体が DOMContentLoaded で実行されることを前提としている
-	const rawTitleElement = document.getElementsByTagName("title");
-	if (rawTitleElement.length === 0) {
-		throw new Error("Title element not found");
+	const rawTitleElement = dom.requireSelector("title");
+	const rawTitle = rawTitleElement.dataset.title;
+	const appEnvironmentElement = dom.requireElementById(
+		"app-env",
+		HTMLMetaElement,
+	);
+	if (!appEnvironmentElement.hasAttribute("content")) {
+		throw new Error("Invalid app-env meta element");
 	}
-	const rawTitle = rawTitleElement[0].dataset.title;
+	const appEnvironment = appEnvironmentElement.content;
+	if (appEnvironment !== "development" && appEnvironment !== "production") {
+		throw new Error("Invalid app environment");
+	}
+	const isDevelopment = appEnvironment === "development";
 
 	return (
 		<ThemeProvider theme={DefaultTheme}>
@@ -50,7 +60,11 @@ export function DefaultPage(props: DefaultPageProps): JSX.Element {
 						zIndex: 1100,
 					}}
 				>
-					<Title title={rawTitle} isMobile={mobile} />
+					<Title
+						title={rawTitle}
+						isMobile={mobile}
+						isDevelopment={isDevelopment}
+					/>
 					<Navigator isMobile={mobile} />
 				</Box>
 				<Contents isMobile={mobile}>{children}</Contents>

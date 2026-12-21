@@ -1,13 +1,14 @@
-import { Typography } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import type { JSX } from "react/jsx-runtime";
 
 export interface TitleProps {
 	readonly title: string | undefined;
 	readonly isMobile: boolean;
+	readonly isDevelopment: boolean;
 }
 
 export function Title(props: TitleProps): JSX.Element {
-	const { title, isMobile } = props;
+	const { title, isMobile, isDevelopment } = props;
 	const titleText = title ?? "トップ";
 
 	return (
@@ -40,6 +41,15 @@ export function Title(props: TitleProps): JSX.Element {
 			})}
 		>
 			{titleText}
+			{isDevelopment && (
+				<Box
+					component="span"
+					className="mute"
+					sx={{ marginLeft: "1em", opacity: 0.7 }}
+				>
+					(dev)
+				</Box>
+			)}
 		</Typography>
 	);
 }

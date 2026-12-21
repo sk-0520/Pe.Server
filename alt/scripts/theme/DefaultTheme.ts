@@ -40,4 +40,8 @@ export const DefaultTheme = createTheme({
 			menuHover: "rgba(0, 0, 0, 0.1)",
 		},
 	},
+	typography: {
+		fontFamily:
+			'"Verdana", "Skia-Regular_Condensed", "Tahoma", "Meiryo UI", "メイリオ", Meiryo, "Osaka", YuGothic, "Yu Gothic", sans-serif',
+	},
 });

@@ -59,13 +59,5 @@ final class ToolController extends PageControllerBase
 		return $this->view(ToolJsonPage::class, $logic->getViewData());
 	}
 
-	public function json_post(): IActionResult
-	{
-		$logic = $this->createLogic(ToolJsonLogic::class);
-		$logic->run(LogicCallMode::Submit);
-
-		return $this->view(ToolJsonPage::class, $logic->getViewData());
-	}
-
 	#endregion
 }

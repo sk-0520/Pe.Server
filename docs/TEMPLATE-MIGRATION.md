@@ -25,6 +25,12 @@ Web画面・HTMLエラー画面は NodeTemplate、メール本文8種類は Node
 * メール HTML は Web 出力と分け、HTML 4.01 Strict の DOCTYPE を使う。メールモードではタグ名を大文字化し、空要素を `<BR>` 形式で出力する。属性・本文は変換しない。テキストメールは `TextBuilder` の text/break/Fragment で構造を明示し、HTML エスケープはしない。
 * 意図した差分: 旧 `default.tpl` の `<!--nobanner-->` は復元しない。Matomo は本番環境のみ body 末尾で出力する。`temp_messages` の data 属性は従来の形を維持し、用途を確認せず変更しない。
 
+### JSON ツールの React 移行（2026-12-21）
+
+`/tool/json` は GET で SPA の土台を配信し、[ToolJsonPage](../alt/scripts/component/pages/Tool/ToolJsonPage.tsx) が Monaco の入力・結果表示、整形（4スペース）・圧縮、入力検証、結果コピーを行う。入力の POST と PHP の JSON 変換用 Model・処理は撤去した。変換はブラウザーの `JSON.parse` / `JSON.stringify` を使い、JavaScript の数値精度の制約を受ける。
+
+Monaco は現在 CDN 配信を使用する。React 19 の型に対応する `@monaco-editor/react` の RC 版を使用し、`monaco-editor` の型と CDN 本体は 0.54.0 に揃える。これは閉域網対応の完了を意味しない。後続作業で本体・Worker の自サイト配信と外部取得の停止を行い、キャッシュなし・外部ネットワーク遮断下で確認する。
+
 ## コンポーネントの注意
 
 * `InputHelper` は TemplateParameter と key から値・項目別エラーを取得する。対応型を増やすときは型付き属性、描画、値復元、エラー表示、呼び出し側、テストを一緒に更新する。パスワードの再表示は Logic 側で空にする。

@@ -53,7 +53,7 @@ class SpaDefaultPage extends DefaultPage
 
 		$jsonAccount = null;
 		if ($account) {
-			$json = new JsonSerializer();
+			$json = new JsonSerializer(JsonSerializer::SAVE_UNESCAPED_SLASHES | JsonSerializer::SAVE_UNESCAPED_UNICODE);
 			$jsonAccount = $json->save($account);
 		}
 
@@ -77,6 +77,11 @@ class SpaDefaultPage extends DefaultPage
 							name: 'x-app-account',
 							content: $jsonAccount->toString(),
 						)) : null,
+						$this->context->builder->meta(new HTMLMetaAttributes(
+							id: 'app-env',
+							name: 'x-app-env',
+							content: $this->context->environment->isDevelopment() ? "development" : "production",
+						)),
 						$this->context->builder->title(
 							new HtmlGlobalAttributes(
 								data: new DataAttributes([

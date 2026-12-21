@@ -55,6 +55,8 @@
 		"sysplugins",
 		"XDEBUG",
 		"disregard",
-		"Utility"
+		"Utility",
+		"Theme",
+		"palette"
 	]
 }
