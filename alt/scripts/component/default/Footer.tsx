@@ -17,7 +17,7 @@ export function Footer(props: FooterProps): JSX.Element {
 	return (
 		<Box
 			component="footer"
-			sx={{
+			sx={(theme) => ({
 				position: "fixed",
 				bottom: 0,
 				left: 0,
@@ -25,11 +25,13 @@ export function Footer(props: FooterProps): JSX.Element {
 				height: "30px",
 				display: "flex",
 				justifyContent: "center",
-				backgroundColor: "#ccc",
-				color: "#111",
-				boxShadow: isMobile ? "none" : "0 0 4px 2px #ccc",
+				backgroundColor: theme.palette.layout.footer,
+				color: theme.palette.text.primary,
+				boxShadow: isMobile
+					? "none"
+					: `0 0 4px 2px ${theme.palette.layout.footer}`,
 				zIndex: 1100,
-			}}
+			})}
 		>
 			<List
 				component="ul"

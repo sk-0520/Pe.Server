@@ -15,7 +15,7 @@ export function Title(props: TitleProps): JSX.Element {
 			component="h1"
 			variant="h1"
 			id="page-title"
-			sx={{
+			sx={(theme) => ({
 				position: isMobile ? "relative" : "absolute",
 				top: 0,
 				left: 0,
@@ -24,8 +24,12 @@ export function Title(props: TitleProps): JSX.Element {
 				boxSizing: "border-box",
 				margin: 0,
 				paddingLeft: isMobile ? 0 : "16px",
-				backgroundColor: isMobile ? "#ddd" : "#ccc",
-				boxShadow: isMobile ? "none" : "0 0 4px 2px #ccc",
+				backgroundColor: isMobile
+					? theme.palette.layout.page
+					: theme.palette.layout.header,
+				boxShadow: isMobile
+					? "none"
+					: `0 0 4px 2px ${theme.palette.layout.header}`,
 				fontSize: "16pt",
 				fontWeight: 700,
 				lineHeight: isMobile ? "40px" : "60px",
@@ -33,7 +37,7 @@ export function Title(props: TitleProps): JSX.Element {
 				textOverflow: "ellipsis",
 				whiteSpace: "nowrap",
 				overflow: "hidden",
-			}}
+			})}
 		>
 			{titleText}
 		</Typography>

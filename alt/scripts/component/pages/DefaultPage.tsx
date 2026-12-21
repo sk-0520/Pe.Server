@@ -1,8 +1,10 @@
 import { Box, CssBaseline } from "@mui/material";
+import { ThemeProvider } from "@mui/material/styles";
 import type { ReactNode } from "react";
 import type { JSX } from "react/jsx-runtime";
 import { isMobile } from "../../core/responsive";
 import { useClientSize } from "../../hooks/useClientSize";
+import { DefaultTheme } from "../../theme/DefaultTheme";
 import { Contents } from "../default/Contents";
 import { Footer } from "../default/Footer";
 import { Navigator } from "../default/Navigator";
@@ -17,6 +19,7 @@ export function DefaultPage(props: DefaultPageProps): JSX.Element {
 	const clientSize = useClientSize();
 	const mobile = isMobile(clientSize);
 
+	// スクリプト自体が DOMContentLoaded で実行されることを前提としている
 	const rawTitleElement = document.getElementsByTagName("title");
 	if (rawTitleElement.length === 0) {
 		throw new Error("Title element not found");
@@ -24,16 +27,16 @@ export function DefaultPage(props: DefaultPageProps): JSX.Element {
 	const rawTitle = rawTitleElement[0].dataset.title;
 
 	return (
-		<>
+		<ThemeProvider theme={DefaultTheme}>
 			<CssBaseline />
 			<Box
-				sx={{
+				sx={(theme) => ({
 					minHeight: "100vh",
 					display: "flex",
 					flexDirection: "column",
-					backgroundColor: "#ddd",
-					color: "#111",
-				}}
+					backgroundColor: theme.palette.layout.page,
+					color: theme.palette.text.primary,
+				})}
 			>
 				<Box
 					component="header"
@@ -53,6 +56,6 @@ export function DefaultPage(props: DefaultPageProps): JSX.Element {
 				<Contents isMobile={mobile}>{children}</Contents>
 				<Footer isMobile={mobile} />
 			</Box>
-		</>
+		</ThemeProvider>
 	);
 }

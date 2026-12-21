@@ -43,14 +43,14 @@ function NavigatorLinks(props: NavigatorLinksProps): JSX.Element {
 				<ListItem
 					key={link.href}
 					disablePadding
-					sx={{
+					sx={(theme) => ({
 						width: horizontal ? "auto" : "100%",
 						height: horizontal ? "100%" : "auto",
 						borderTop:
 							!horizontal && index > 0
-								? "1px dotted #111"
+								? `1px dotted ${theme.palette.text.primary}`
 								: "none",
-					}}
+					})}
 				>
 					<ListItemButton
 						component="a"
@@ -126,13 +126,13 @@ export function Navigator(props: NavigatorProps): JSX.Element {
 						aria-expanded={isOpen}
 						aria-controls={isOpen ? "mobile-navigation" : undefined}
 						onClick={() => setIsOpen((open) => !open)}
-						sx={{
+						sx={(theme) => ({
 							width: "40px",
 							height: "40px",
 							padding: 0,
 							borderRadius: "6px",
-							backgroundColor: "rgba(0, 0, 0, 0.1)",
-						}}
+							backgroundColor: theme.palette.layout.menuHover,
+						})}
 					>
 						<Typography
 							component="span"
@@ -146,15 +146,15 @@ export function Navigator(props: NavigatorProps): JSX.Element {
 					anchor="right"
 					open={isOpen}
 					onClose={() => setIsOpen(false)}
-					sx={{
+					sx={(theme) => ({
 						"& .MuiDrawer-paper": {
 							width: "min(320px, 85vw)",
 							boxSizing: "border-box",
 							padding: "16px",
-							backgroundColor: "#eee",
-							color: "#111",
+							backgroundColor: theme.palette.layout.drawer,
+							color: theme.palette.text.primary,
 						},
-					}}
+					})}
 				>
 					<Box
 						component="nav"

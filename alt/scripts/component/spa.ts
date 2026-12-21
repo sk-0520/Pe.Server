@@ -41,8 +41,6 @@ export function renderSpa(page: () => JSX.Element) {
  */
 export function spa(page: () => JSX.Element) {
 	document.addEventListener("DOMContentLoaded", () => {
-	// biome-ignore lint/suspicious/noDebugger: <explanation>
-	debugger;
 		renderSpa(page);
 	});
 }
