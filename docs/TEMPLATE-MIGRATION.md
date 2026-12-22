@@ -27,7 +27,7 @@ Web画面・HTMLエラー画面は NodeTemplate、メール本文8種類は Node
 
 ### JSON ツールの React 移行（2026-12-21）
 
-`/tool/json` は GET で SPA の土台を配信し、[ToolJsonPage](../alt/scripts/component/pages/Tool/ToolJsonPage.tsx) が Monaco の入力・結果表示、整形（4スペース）・圧縮、入力検証、結果コピーを行う。入力の POST と PHP の JSON 変換用 Model・処理は撤去した。変換はブラウザーの `JSON.parse` / `JSON.stringify` を使い、JavaScript の数値精度の制約を受ける。
+`/tool/json` は GET で SPA の土台を配信し、[ToolJsonPage](../alt/scripts/component/pages/Tool/ToolJsonPage.tsx) が Monaco の入力・結果表示、整形（4スペース）・圧縮、入力検証、結果コピーを行う。入力の POST と PHP の JSON 変換用 Model・処理は撤去した。変換はブラウザーの `JSON.parse` / `JSON.stringify` を使い、JavaScript の数値精度の制約を受ける。フォームの入力値とエラーは React Hook Form で管理する。
 
 Monaco は現在 CDN 配信を使用する。React 19 の型に対応する `@monaco-editor/react` の RC 版を使用し、`monaco-editor` の型と CDN 本体は 0.54.0 に揃える。これは閉域網対応の完了を意味しない。後続作業で本体・Worker の自サイト配信と外部取得の停止を行い、キャッシュなし・外部ネットワーク遮断下で確認する。
 

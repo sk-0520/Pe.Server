@@ -3,7 +3,6 @@ import type { EditorProps } from "@monaco-editor/react";
 import { act, createElement, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { ToolJsonPage } from "../../scripts/component/pages/Tool/ToolJsonPage";
-import { copyText } from "../../scripts/core/clipboard";
 import * as dom from "../../scripts/core/dom";
 
 jest.mock("../../scripts/component/pages/DefaultPage", () => ({
@@ -30,10 +29,6 @@ jest.mock("@monaco-editor/react", () => ({
 					detailedReasonsChangeLengths: [],
 				}),
 		}),
-}));
-
-jest.mock("../../scripts/core/clipboard", () => ({
-	copyText: jest.fn(),
 }));
 
 describe("ToolJsonPage", () => {
@@ -84,9 +79,11 @@ describe("ToolJsonPage", () => {
 		act(() => radio.click());
 	}
 
-	function submit(): Event {
+	async function submit(): Promise<Event> {
 		const event = new Event("submit", { bubbles: true, cancelable: true });
-		act(() => dom.requireSelector(container, "form").dispatchEvent(event));
+		await act(async () => {
+			dom.requireSelector(container, "form").dispatchEvent(event);
+		});
 		return event;
 	}
 
@@ -94,10 +91,23 @@ describe("ToolJsonPage", () => {
 		return container.querySelector('textarea[aria-label="結果"]');
 	}
 
-	test("formats locally with four spaces and preserves empty objects and Unicode", () => {
+	test("groups the input and type controls in a description list", () => {
+		const groups = container.querySelectorAll("form dl > div");
+		expect(groups).toHaveLength(2);
+		expect(groups[0].querySelector("dt")?.textContent).toBe("input");
+		expect(
+			groups[0].querySelector('dd textarea[aria-label="input"]'),
+		).not.toBeNull();
+		expect(groups[1].querySelector("dt")?.textContent).toBe("type");
+		expect(
+			groups[1].querySelector('dd [role="radiogroup"]'),
+		).not.toBeNull();
+	});
+
+	test("formats locally with four spaces and preserves empty objects and Unicode", async () => {
 		enterInput('{"name":"日本語","empty":{},"items":[]}');
 		selectKind("format");
-		expect(submit().defaultPrevented).toBe(true);
+		expect((await submit()).defaultPrevented).toBe(true);
 		expect(result()?.value).toBe(
 			'{\n    "name": "日本語",\n    "empty": {},\n    "items": []\n}',
 		);
@@ -110,32 +120,34 @@ describe("ToolJsonPage", () => {
 		["false", "false"],
 		["0", "0"],
 		['""', '""'],
-	])("minifies JSON including scalar input %s", (input, expected) => {
+	])("minifies JSON including scalar input %s", async (input, expected) => {
 		enterInput(input);
 		selectKind("minify");
-		submit();
+		await submit();
 		expect(result()?.value).toBe(expected);
 	});
 
-	test("reports empty input and a missing selection", () => {
+	test("reports empty input and a missing selection", async () => {
 		enterInput(" \n ");
-		submit();
-		expect(container.querySelectorAll('[role="alert"]')).toHaveLength(2);
+		await submit();
+		expect(container.querySelectorAll('form [role="alert"]')).toHaveLength(
+			2,
+		);
 		expect(container.textContent).toContain("未入力です");
 		expect(result()).toBeNull();
 	});
 
-	test("preserves invalid input and selection while clearing an earlier result", () => {
+	test("preserves invalid input and selection while clearing an earlier result", async () => {
 		selectKind("format");
 		enterInput("{}");
-		submit();
+		await submit();
 		expect(result()).not.toBeNull();
 		enterInput('{"invalid":}');
-		submit();
+		await submit();
 		expect(result()).toBeNull();
-		expect(container.querySelector('[role="alert"]')?.textContent).not.toBe(
-			"",
-		);
+		expect(
+			container.querySelector('form [role="alert"]')?.textContent,
+		).toBeTruthy();
 		expect(
 			dom.requireSelector(
 				container,
@@ -152,12 +164,39 @@ describe("ToolJsonPage", () => {
 		).toBe(true);
 	});
 
-	test("copies the result and reports clipboard failures", async () => {
+	test("clears previous errors after correcting the input and type", async () => {
+		await submit();
+		expect(container.querySelectorAll('form [role="alert"]')).toHaveLength(
+			2,
+		);
+		enterInput('{"ok":true}');
+		selectKind("format");
+		await submit();
+		expect(container.querySelectorAll('form [role="alert"]')).toHaveLength(
+			0,
+		);
+		expect(result()?.value).toContain('"ok": true');
+	});
+
+	test("clears an earlier result when a new input is empty", async () => {
+		enterInput("{}");
+		selectKind("format");
+		await submit();
+		expect(result()).not.toBeNull();
+		enterInput(" ");
+		await submit();
+		expect(result()).toBeNull();
+		expect(
+			container.querySelector('form [role="alert"]')?.textContent,
+		).toBe("未入力です");
+	});
+
+	test("copies the result", async () => {
 		enterInput('{"ok": true}');
 		selectKind("minify");
-		submit();
-		const button = Array.from(container.querySelectorAll("button")).find(
-			(element) => element.textContent === "コピー",
+		await submit();
+		const button = container.querySelector<HTMLButtonElement>(
+			'button[aria-label="コピー"]',
 		);
 		if (!button) {
 			throw new Error("Missing copy button");
@@ -165,15 +204,28 @@ describe("ToolJsonPage", () => {
 		expect(button.parentElement?.querySelector("h2")?.textContent).toBe(
 			"結果",
 		);
-		jest.mocked(copyText).mockResolvedValueOnce();
-		await act(async () => button.click());
-		expect(copyText).toHaveBeenCalledWith('{"ok":true}');
-		expect(container.textContent).toContain("コピーしました");
-		jest.mocked(copyText).mockRejectedValueOnce(
-			new Error("Clipboard unavailable"),
+		const originalClipboard = Object.getOwnPropertyDescriptor(
+			navigator,
+			"clipboard",
 		);
-		await act(async () => button.click());
-		expect(container.textContent).toContain("Clipboard unavailable");
-		expect(container.textContent).not.toContain("コピーしました");
+		const writeText = jest.fn().mockResolvedValue(undefined);
+		Object.defineProperty(navigator, "clipboard", {
+			configurable: true,
+			value: { writeText },
+		});
+		try {
+			await act(async () => button.click());
+			expect(writeText).toHaveBeenCalledWith('{"ok":true}');
+		} finally {
+			if (originalClipboard) {
+				Object.defineProperty(
+					navigator,
+					"clipboard",
+					originalClipboard,
+				);
+			} else {
+				Reflect.deleteProperty(navigator, "clipboard");
+			}
+		}
 	});
 });

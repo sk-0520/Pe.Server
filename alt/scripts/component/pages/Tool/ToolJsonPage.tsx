@@ -2,7 +2,6 @@ import { loader } from "@monaco-editor/react";
 import {
 	Alert,
 	Box,
-	Button,
 	FormControl,
 	FormControlLabel,
 	FormHelperText,
@@ -12,36 +11,42 @@ import {
 	Stack,
 	Typography,
 } from "@mui/material";
-import { type SubmitEvent, useState } from "react";
+import { useState } from "react";
 import type { JSX } from "react/jsx-runtime";
+import { Controller, useForm } from "react-hook-form";
 import { CopyButton } from "../../CopyButton";
 import { DefaultEditor } from "../../DefaultEditor";
+import {
+	DescriptionDetail,
+	DescriptionList,
+	DescriptionTerm,
+} from "../../Description";
+import { FillSubmitButton } from "../../FillButton";
 import { DefaultPage } from "../DefaultPage";
 
 loader.config({
 	paths: { vs: "https://cdn.jsdelivr.net/npm/monaco-editor@0.54.0/min/vs" },
 });
 
+interface ToolJsonForm {
+	input: string;
+	kind: string;
+}
+
 export function ToolJsonPage(): JSX.Element {
-	const [input, setInput] = useState("");
-	const [kind, setKind] = useState("");
-	const [inputError, setInputError] = useState("");
-	const [kindError, setKindError] = useState("");
+	const {
+		control,
+		handleSubmit,
+		setError,
+		formState: { errors },
+	} = useForm<ToolJsonForm>({
+		defaultValues: { input: "", kind: "" },
+		reValidateMode: "onSubmit",
+		shouldFocusError: false,
+	});
 	const [result, setResult] = useState<string | null>(null);
-	const [copyMessage, setCopyMessage] = useState("");
-	const [copyError, setCopyError] = useState("");
 
-	function handleSubmit(event: SubmitEvent<HTMLFormElement>): void {
-		event.preventDefault();
-		setResult(null);
-		setCopyMessage("");
-		setCopyError("");
-		setInputError(input.trim() ? "" : "未入力です");
-		setKindError(kind ? "" : "未入力です");
-		if (!input.trim() || !kind) {
-			return;
-		}
-
+	function processJson({ input, kind }: ToolJsonForm): void {
 		try {
 			const value: unknown = JSON.parse(input);
 			setResult(
@@ -54,7 +59,7 @@ export function ToolJsonPage(): JSX.Element {
 			) {
 				throw error;
 			}
-			setInputError(error.message);
+			setError("input", { type: "validate", message: error.message });
 		}
 	}
 
@@ -63,55 +68,99 @@ export function ToolJsonPage(): JSX.Element {
 			<Alert severity="info">本処理はクライアント完結。</Alert>
 
 			<Stack spacing={2}>
-				<Box component="form" onSubmit={handleSubmit} noValidate>
+				<Box
+					component="form"
+					onSubmit={(event) => {
+						setResult(null);
+						return handleSubmit(processJson)(event);
+					}}
+				>
 					<Stack spacing={2}>
-						<FormControl error={Boolean(inputError)}>
-							<FormLabel id="tool-json-input-label">
-								input
-							</FormLabel>
-							<DefaultEditor
-								language="json"
-								value={input}
-								onChange={(value) => setInput(value ?? "")}
-							/>
-							{inputError && (
-								<FormHelperText role="alert">
-									{inputError}
-								</FormHelperText>
-							)}
-						</FormControl>
-						<FormControl error={Boolean(kindError)}>
-							<FormLabel id="tool-json-kind-label">
-								type
-							</FormLabel>
-							<RadioGroup
-								row
-								name="tool_json_kind"
-								aria-labelledby="tool-json-kind-label"
-								value={kind}
-								onChange={(_, value) => setKind(value)}
-							>
-								<FormControlLabel
-									value="format"
-									control={<Radio />}
-									label="整形"
-								/>
-								<FormControlLabel
-									value="minify"
-									control={<Radio />}
-									label="ちっちゃくする"
-								/>
-							</RadioGroup>
-							{kindError && (
-								<FormHelperText role="alert">
-									{kindError}
-								</FormHelperText>
-							)}
-						</FormControl>
+						<DescriptionList
+							sx={{
+								display: "flex",
+								flexDirection: "column",
+								gap: 2,
+								m: 0,
+							}}
+						>
+							<FormControl error={Boolean(errors.input)}>
+								<DescriptionTerm>
+									<FormLabel id="tool-json-input-label">
+										input
+									</FormLabel>
+								</DescriptionTerm>
+								<DescriptionDetail sx={{ m: 0 }}>
+									<Controller
+										name="input"
+										control={control}
+										rules={{
+											validate: (value) =>
+												Boolean(value.trim()) ||
+												"未入力です",
+										}}
+										render={({ field }) => (
+											<DefaultEditor
+												language="json"
+												value={field.value}
+												onChange={(value) =>
+													field.onChange(value ?? "")
+												}
+											/>
+										)}
+									/>
+									{errors.input && (
+										<FormHelperText role="alert">
+											{errors.input.message}
+										</FormHelperText>
+									)}
+								</DescriptionDetail>
+							</FormControl>
+							<FormControl error={Boolean(errors.kind)}>
+								<DescriptionTerm>
+									<FormLabel id="tool-json-kind-label">
+										type
+									</FormLabel>
+								</DescriptionTerm>
+								<DescriptionDetail sx={{ m: 0 }}>
+									<Controller
+										name="kind"
+										control={control}
+										rules={{ required: "未入力です" }}
+										render={({ field }) => (
+											<RadioGroup
+												row
+												name="tool_json_kind"
+												aria-labelledby="tool-json-kind-label"
+												value={field.value}
+												onBlur={field.onBlur}
+												onChange={(_, value) =>
+													field.onChange(value)
+												}
+											>
+												<FormControlLabel
+													value="format"
+													control={<Radio />}
+													label="整形"
+												/>
+												<FormControlLabel
+													value="minify"
+													control={<Radio />}
+													label="ちっちゃくする"
+												/>
+											</RadioGroup>
+										)}
+									/>
+									{errors.kind && (
+										<FormHelperText role="alert">
+											{errors.kind.message}
+										</FormHelperText>
+									)}
+								</DescriptionDetail>
+							</FormControl>
+						</DescriptionList>
 						<Box>
-							<Button type="submit" variant="contained">
-								submit
-							</Button>
+							<FillSubmitButton>submit</FillSubmitButton>
 						</Box>
 					</Stack>
 				</Box>
