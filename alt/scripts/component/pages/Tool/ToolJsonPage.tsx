@@ -1,4 +1,4 @@
-import { loader } from "@monaco-editor/react";
+
 import {
 	Alert,
 	Box,
@@ -24,9 +24,6 @@ import {
 import { FillSubmitButton } from "../../FillButton";
 import { DefaultPage } from "../DefaultPage";
 
-loader.config({
-	paths: { vs: "https://cdn.jsdelivr.net/npm/monaco-editor@0.54.0/min/vs" },
-});
 
 interface ToolJsonForm {
 	input: string;
@@ -101,6 +98,7 @@ export function ToolJsonPage(): JSX.Element {
 										}}
 										render={({ field }) => (
 											<DefaultEditor
+												height="20vh"
 												language="json"
 												value={field.value}
 												onChange={(value) =>
@@ -177,6 +175,7 @@ export function ToolJsonPage(): JSX.Element {
 							<CopyButton content={result} />
 						</Stack>
 						<DefaultEditor
+							height="20vh"
 							language="json"
 							value={result}
 							options={{

@@ -14,7 +14,7 @@ export interface DefaultEditorProps extends EditorProps {
 }
 
 export function DefaultEditor(props: DefaultEditorProps): JSX.Element {
-	const { options, ...editorProps } = props;
+	const { height, options, ...editorProps } = props;
 
 	return (
 		<Box
@@ -24,9 +24,9 @@ export function DefaultEditor(props: DefaultEditorProps): JSX.Element {
 			}}
 		>
 			<Editor
-				height="20vh"
 				loading="エディターを読み込み中..."
 				{...editorProps}
+				height={height}
 				options={{
 					ariaLabel: "input",
 					automaticLayout: true,
