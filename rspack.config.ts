@@ -52,6 +52,10 @@ export default defineConfig({
 		),
 		// SPA用スクリプト
 		// TODO: 移植完了時に自動列挙する
+		"scripts/entry/tool/ToolBase64Page": path.join(
+			inputDirectory,
+			"./scripts/entry/tool/ToolBase64Page.ts",
+		),
 		"scripts/entry/tool/ToolJsonPage": path.join(
 			inputDirectory,
 			"./scripts/entry/tool/ToolJsonPage.ts",

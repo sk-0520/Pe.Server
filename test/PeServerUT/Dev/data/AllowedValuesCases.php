@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace PeServerUT\Dev\Data;
 
 use PeServer\App\Models\Domain\Page\PageLogicBase;
-use PeServer\App\Models\Domain\Page\Tool\ToolBase64Model;
 use PeServer\Core\Mvc\DataModel\Validation\AllowedValues;
 
 class AllowedValuesCases
@@ -210,7 +209,7 @@ class LocalAlternativeModel
 }
 
 /**
- * @extends PageLogicBase<ToolBase64Model>
+ * @extends PageLogicBase<AllowedValuesCases>
  */
 // phpcs:ignore PSR1.Classes.ClassDeclaration.MultipleClasses
 abstract class LocalActualModelCases extends PageLogicBase

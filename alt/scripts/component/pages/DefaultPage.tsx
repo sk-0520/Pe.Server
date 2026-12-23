@@ -1,5 +1,6 @@
 import { Box, CssBaseline } from "@mui/material";
 import { ThemeProvider } from "@mui/material/styles";
+import { SnackbarProvider } from "notistack";
 import type { ReactNode } from "react";
 import type { JSX } from "react/jsx-runtime";
 import * as dom from "../../core/dom";
@@ -38,38 +39,40 @@ export function DefaultPage(props: DefaultPageProps): JSX.Element {
 
 	return (
 		<ThemeProvider theme={DefaultTheme}>
-			<CssBaseline />
-			<Box
-				sx={(theme) => ({
-					minHeight: "100vh",
-					display: "flex",
-					flexDirection: "column",
-					backgroundColor: theme.palette.layout.page,
-					color: theme.palette.text.primary,
-				})}
-			>
+			<SnackbarProvider>
+				<CssBaseline />
 				<Box
-					component="header"
-					sx={{
-						position: mobile ? "relative" : "fixed",
-						top: 0,
-						left: 0,
-						right: 0,
-						height: mobile ? "40px" : "120px",
-						flex: "0 0 auto",
-						zIndex: 1100,
-					}}
+					sx={(theme) => ({
+						minHeight: "100vh",
+						display: "flex",
+						flexDirection: "column",
+						backgroundColor: theme.palette.layout.page,
+						color: theme.palette.text.primary,
+					})}
 				>
-					<Title
-						title={rawTitle}
-						isMobile={mobile}
-						isDevelopment={isDevelopment}
-					/>
-					<Navigator isMobile={mobile} />
+					<Box
+						component="header"
+						sx={{
+							position: mobile ? "relative" : "fixed",
+							top: 0,
+							left: 0,
+							right: 0,
+							height: mobile ? "40px" : "120px",
+							flex: "0 0 auto",
+							zIndex: 1100,
+						}}
+					>
+						<Title
+							title={rawTitle}
+							isMobile={mobile}
+							isDevelopment={isDevelopment}
+						/>
+						<Navigator isMobile={mobile} />
+					</Box>
+					<Contents isMobile={mobile}>{children}</Contents>
+					<Footer isMobile={mobile} />
 				</Box>
-				<Contents isMobile={mobile}>{children}</Contents>
-				<Footer isMobile={mobile} />
-			</Box>
+			</SnackbarProvider>
 		</ThemeProvider>
 	);
 }

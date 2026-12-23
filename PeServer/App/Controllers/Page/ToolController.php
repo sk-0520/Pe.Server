@@ -43,14 +43,6 @@ final class ToolController extends PageControllerBase
 		return $this->view(ToolBase64Page::class, $logic->getViewData());
 	}
 
-	public function base64_post(): IActionResult
-	{
-		$logic = $this->createLogic(ToolBase64Logic::class);
-		$logic->run(LogicCallMode::Submit);
-
-		return $this->view(ToolBase64Page::class, $logic->getViewData());
-	}
-
 	public function json_get(): IActionResult
 	{
 		$logic = $this->createLogic(ToolJsonLogic::class);

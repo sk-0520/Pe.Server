@@ -178,7 +178,6 @@ final readonly class AppRouteSetting extends RouteSetting
 				/* AUTO-FORMAT */,
 				(new RouteInformation('tool', ToolController::class))
 					->addAction('base64', HttpMethod::Get, 'base64_get')
-					->addAction('base64', HttpMethod::Post, 'base64_post')
 					->addAction('json', HttpMethod::Get, 'json_get')
 				/* AUTO-FORMAT */,
 				(new RouteInformation('ajax', AjaxController::class, [UserAccountFilterMiddleware::class]))
